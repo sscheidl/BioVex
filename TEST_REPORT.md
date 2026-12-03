@@ -1,0 +1,27 @@
+# Testbericht v0.1.0
+
+Geprüft am 3. Dezember 2026 unter Windows mit Node.js 24 und Playwright 1.58.2.
+
+## Dateibefunde
+
+- Die gebaute `app/dist/index.html` enthält JavaScript, CSS und die für die App benötigten Grafiken.
+- `python tools/inspect_original.py --verify` bestätigte im lokalen Altbestand alle 64 SHA-256-Prüfsummen aus `original/PBS.sha256`.
+- Die vier im Auftrag angegebenen Buchner-JPEGs wurden in den zugänglichen Referenzordnern nicht gefunden. Der visuelle Abgleich mit den Originalabbildungen steht aus.
+
+## Automatisierte Modelltests
+
+`npm run check`, `npm run build` und alle acht Tests aus `npm test` bestanden. Die Fälle decken DNA-Komplement, RNA-Synthese, Anticodons, Leseraster, Start und Stopp, Peptidübertragung, Reset und deterministische SVG-Zustände ab.
+
+## Laufzeitbeobachtungen
+
+| Browserkonfiguration | Ergebnis |
+|---|---|
+| Chromium 145, Desktop-Viewport 1440 × 900 | Offline-Ablauf, Navigation, Pause, Tempo, Beschriftungen, Großansicht und reproduzierbare Screenshots bestanden. |
+| Playwright-WebKit 26, Tablet-Viewport 1194 × 834 im Querformat | Offline-Ablauf, Navigation, Pause, Beschriftungen, Großansicht und reproduzierbare Screenshots bestanden. |
+| Chromium, emulierter Touch bei 1024 × 768 | Modulwechsel und Schrittsteuerung per Tap bestanden. |
+
+Die Browsertests öffneten den Build als lokale Datei und beobachteten keine HTTP-Anfragen oder JavaScript-Fehler im geprüften Unterrichtsablauf. Die acht PNGs liegen lokal in `app/screenshots/`. Sie zeigen Überblick, Transkription, Peptidbindung und das Stoppcodon je Browserkonfiguration.
+
+## Offene Geräteprüfung
+
+Der Test auf einem echten iPad mit Safari steht aus. Der Touch-Test unter Windows-WebKit wurde wegen verschobener emulierter Tap-Koordinaten bei der Host-DPI übersprungen. Großansicht, Schriftgrößen und tatsächliche Touch-Eingaben auf dem iPad müssen auf dem Gerät geprüft werden.

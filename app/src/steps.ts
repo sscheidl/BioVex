@@ -26,7 +26,7 @@ for (let i = 0; i < transcript.length; i += 1) {
 }
 transcription.push({
   ...dna, made: transcript.length, enzyme: transcript.length - 1, released: true,
-  title: 'Die RNA wird freigesetzt', detail: 'Die RNA und die Polymerase lösen sich. Die DNA-Stränge paaren sich wieder. Die reife mRNA kann durch eine Kernpore ins Zellplasma gelangen.',
+  title: 'Die RNA wird freigesetzt', detail: 'Die DNA-Stränge paaren sich wieder. Die Freisetzung ist am Ende des Ausschnitts schematisch dargestellt. Nach der Reifung kann die mRNA durch eine Kernpore ins Zellplasma gelangen.',
 });
 export const transcriptionSteps: readonly Transcription[] = transcription;
 

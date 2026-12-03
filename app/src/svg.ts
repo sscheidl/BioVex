@@ -17,7 +17,8 @@ export const arrow = (points: readonly Point[], color = '#5c6e7c', width = 2) =>
   stroke(line(points), color, width, 'marker-end="url(#arrow)"');
 export function leader(value: string, x: number, y: number, toX: number, toY: number, anchor = 'middle') {
   const startX = anchor === 'start' ? x - 5 : anchor === 'end' ? x + 5 : x;
-  return stroke(line([[startX, y + 7], [startX, (y + toY) / 2], [toX, toY]]), '#80919c', 1.4)
+  const startY = toY < y - 22 ? y - 20 : y + 6;
+  return stroke(line([[startX, startY], [startX, (startY + toY) / 2], [toX, toY]]), '#80919c', 1.4)
     + `<circle cx="${toX}" cy="${toY}" r="2.4" fill="#80919c"/>` + text(value, x, y, 'label', anchor);
 }
 
@@ -55,7 +56,7 @@ export function nucleotide(base: Base, x: number, y: number, opacity: number, le
 
 function backbone(d: string, kind: 'dna' | 'rna', width: number) {
   return stroke(d, kind === 'dna' ? '#705987' : '#396d67', width + 2)
-    + stroke(d, `url(#${kind})`, width)
+    + stroke(d, kind === 'dna' ? '#a58cbe' : '#78ad9f', width)
     + stroke(d, '#fff', Math.max(1, width * .19), 'stroke-opacity=".28"');
 }
 export function strand(bases: readonly Base[], points: readonly Point[], kind: 'dna' | 'rna', direction = 1, scale = 1, letters = true, smooth = false) {
@@ -96,8 +97,8 @@ export function helix(coding: readonly DnaBase[], width: number, radius: number)
   const pairs = coding.map((base, j) => {
     const i = segments * (j + .5) / coding.length;
     const [x, y] = xyz(i, 1);
-    return stroke(line([[x, y], [x, 0]]), `url(#${base})`, 6)
-      + stroke(line([[x, 0], [x, -y]]), `url(#${opposite[j]})`, 6);
+    return stroke(line([[x, y], [x, 0]]), colors[base][1], 6)
+      + stroke(line([[x, 0], [x, -y]]), colors[opposite[j]][1], 6);
   }).join('');
   return ribbons(false) + pairs + ribbons(true);
 }

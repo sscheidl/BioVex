@@ -102,7 +102,8 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: var(--
 .expanded .workbench { min-height: calc(100vh - 16px); min-height: calc(100dvh - 16px); display: flex; flex-direction: column; }
 .expanded .stage { flex: 1; display: flex; flex-direction: column; }
 .expanded .viewport { flex: 1; display: grid; place-items: center; }
-.expanded #scene { max-height: calc(100vh - 205px); max-height: calc(100dvh - 205px); }
+.expanded #scene { max-height: calc(100vh - 275px); max-height: calc(100dvh - 275px); }
+.expanded [data-module="overview"] #scene { max-height: calc(100vh - 225px); max-height: calc(100dvh - 225px); }
 @media (max-width: 1100px) {
   main { padding: 0 17px; }
   .page-heading { padding-top: 16px; padding-bottom: 14px; }
@@ -110,7 +111,8 @@ footer { display: flex; justify-content: space-between; gap: 12px; color: var(--
   .stage { padding: 0 11px; }
 }
 @media (min-width: 751px) and (max-height: 820px) {
-  #scene { max-height: calc(100vh - 325px); max-height: calc(100dvh - 325px); min-height: 260px; }
+  #scene { max-height: calc(100vh - 405px); max-height: calc(100dvh - 405px); min-height: 218px; }
+  [data-module="overview"] #scene { max-height: calc(100vh - 350px); max-height: calc(100dvh - 350px); }
 }
 @media (max-width: 750px) {
   main { padding: 0 10px; }

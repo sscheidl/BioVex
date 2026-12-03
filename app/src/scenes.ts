@@ -19,7 +19,7 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
   const enzymeX = txX(mix(a.enzyme, b.enzyme, t));
   const enzymeY = mix(a.attached ? 206 : 92, b.attached ? 206 : 92, t);
   const enzymeOpacity = mix(a.attached ? .73 : a.released ? .28 : 0, b.attached ? .73 : b.released ? .28 : 0, t);
-  const rnaY = (s: Transcription, i: number) => s.released ? 104 : 76 + 184 * smooth(clamp(1 - (s.made - i - 1) / 3.2));
+  const rnaY = (s: Transcription, i: number) => s.released ? 104 : 76 + 171 * smooth(clamp(1 - (s.made - i - 1) / 3.2));
   const aLast = a.made - 1;
   const bLast = b.made - 1;
   const shared = Math.min(a.made, b.made);
@@ -30,7 +30,7 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
   const incomingVisibility = visible(a.incoming, b.incoming, t);
   const incomingX = txX(newBase) + mix(28, 0, smooth(buildingAmount));
   const docking = newBase === 0 && (a.incoming || b.incoming);
-  const incomingY = mix(docking ? 230 : 350, 260, buildingAmount);
+  const incomingY = mix(docking ? 247 : 350, 247, buildingAmount);
   const madeOpacity = building ? buildingAmount : 0;
   const showFree = visible(a.attached && a.open >= 0, b.attached && b.open >= 0, t);
 
@@ -44,21 +44,22 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
     artwork += group(strand([transcript[newBase]], [[incomingX, incomingY]], 'rna', 1, 1, labels), 0, 0, 1, madeOpacity);
     if (!docking) artwork += nucleotide(transcript[newBase], incomingX, incomingY, Math.sin(Math.PI * buildingAmount), labels);
   }
-  artwork += nucleotide(transcript[0], txX(0), 260, incomingVisibility, labels)
+  artwork += nucleotide(transcript[0], txX(0), 247 + 95 * (1 - incomingVisibility), incomingVisibility, labels)
     + (['A', 'U', 'G', 'C'] as const).map((base, i) => nucleotide(base, 810 + i * 47, 352 - (i % 2) * 11, showFree * .8, labels)).join('');
 
   if (labels) {
-    artwork += text('5′', 111, 208, 'end-label') + text('3′', 989, 208, 'end-label')
-      + text('3′', 111, 251, 'end-label') + text('5′', 989, 251, 'end-label')
+    artwork += text('5′', 111, top[0][1] + 6, 'end-label') + text('3′', 989, top[top.length - 1][1] + 6, 'end-label')
+      + text('3′', 111, bottom[0][1] + 6, 'end-label') + text('5′', 989, bottom[bottom.length - 1][1] + 6, 'end-label')
       + text('Nicht-codogener Strang', 985, 177, 'label', 'end')
       + text('Codogener Strang', 985, 312, 'label', 'end');
     if (enzymeOpacity > 0) artwork += group(leader('RNA-Polymerase', 0, 0, 0, -37), Math.min(1004, enzymeX + 34), enzymeY + 120, 1, enzymeOpacity);
     if (shared || madeOpacity > 0) {
-      const last = building ? incomingX : txX(aLast);
-      const y = building ? incomingY : mix(rnaY(a, aLast), rnaY(b, bLast), t);
+      const newEnd = building && (buildingAmount > .72 || !shared);
+      const end = rnaPoints[shared - 1];
+      const [last, y] = newEnd ? [incomingX, incomingY] : end;
       const firstY = rnaPoints[0]?.[1] ?? incomingY;
       artwork += text('5′', 115, firstY + 4, 'end-label') + text('3′', last + 28, y + 6, 'end-label');
-      artwork += text(a.released || b.released ? 'RNA' : 'Wachsende RNA', 151, firstY - 24, 'label', 'start');
+      artwork += text((t < .5 ? a : b).released ? 'RNA' : 'Wachsende RNA', 151, firstY - 24, 'label', 'start');
     }
     if (showFree > 0) artwork += group(text('Freie RNA-Nukleotide', 885, 403, 'minor'), 0, 0, 1, showFree);
   }
@@ -66,8 +67,8 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
 }
 
 const codonX = (i: number) => 201 + 172 * i;
-const mrnaY = (s: Translation) => s.bound ? 304 : 350;
-const bodyX = (s: Translation) => codonX(s.cursor) + 77;
+const mrnaY = (s: Translation) => s.bound ? 304 : 328;
+const bodyX = (s: Translation) => codonX(s.cursor) + 12;
 function carrier(s: Translation, i: number): { point: Point; opacity: number } {
   if (s.donor === i || s.acceptor === i || s.exiting === i) return { point: [codonX(i), 265], opacity: 1 };
   if (i < s.cursor || s.released) return { point: [codonX(i) - 78, 198], opacity: 0 };
@@ -84,14 +85,14 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
   const y = at(mrnaY);
   const x = at(bodyX);
   const largeY = at(s => s.large ? 245 : s.released ? 165 : 175);
-  const smallY = at(s => s.bound ? 341 : 397);
+  const smallY = at(s => s.bound ? 341 : 371);
   const incomingFactor = visible(a.stop, b.stop, t);
   const start = visible(a.start, b.start, t);
   const bound = visible(a.bound, b.bound, t);
   const hasRibosome = at(s => s.bound || s.released ? 1 : .72);
 
-  let artwork = group(largeRibosome(), x, largeY, 1.06, at(s => s.large ? .9 : .62))
-    + group(smallRibosome(), x, smallY, 1.06, hasRibosome);
+  let artwork = group(`<g transform="scale(1.38 1)">${largeRibosome()}</g>`, x, largeY, 1.06, at(s => s.large ? .9 : .62))
+    + group(`<g transform="scale(1.38 1)">${smallRibosome()}</g>`, x, smallY, 1.06, hasRibosome);
   artwork += frame.codons.map((codon, i) => {
     const cx = codonX(i);
     const active = at(s => s.bound && (i === s.cursor || i === s.acceptor || (s.stop && i === s.cursor + 1)) ? 1 : 0);
@@ -102,7 +103,7 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
       + (labels ? text(incomingFactor > 0 && i === frame.codons.length - 1 ? 'Stopp' : codon, cx, y + 30, 'minor') : '');
   }).join('');
   artwork += stroke(line([[codonX(0) - 43, y], [codonX(frame.codons.length - 1) + 43, y]]), '#3e7069', 7)
-    + stroke(line([[codonX(0) - 43, y], [codonX(frame.codons.length - 1) + 43, y]]), 'url(#rna)', 5);
+    + stroke(line([[codonX(0) - 43, y], [codonX(frame.codons.length - 1) + 43, y]]), '#78ad9f', 5);
 
   const common = Math.min(a.length, b.length);
   for (let i = 0; i < frame.peptide.length; i += 1) {
@@ -137,15 +138,15 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
   if (labels) {
     artwork += text('5′', codonX(0) - 68, y + 6, 'end-label') + text('3′', stopX + 68, y + 6, 'end-label')
       + text('mRNA', 96, y - 22, 'label')
-      + group(leader('Große Untereinheit', 0, 0, -20, 33, 'start'), Math.min(x + 115, 948), largeY - 117, 1, .85)
-      + group(text('Kleine Untereinheit', x, smallY + (bound ? 62 : 14), 'label'), 0, 0, 1, .87)
+      + group(leader('Große Untereinheit', 0, 0, -30, 101, 'start'), Math.min(x + 215, 958), largeY - 125, 1, .85)
+      + group(text('Kleine Untereinheit', x, smallY + mix(54, 63, bound), 'label'), 0, 0, 1, .87)
       + group(text('Startcodon', codonX(0), y - 43, 'minor'), 0, 0, 1, start * (1 - at(s => s.large || s.released ? 1 : 0)))
-      + group(leader('Freisetzungsfaktor', stopX + 70, 159, stopX, 215), 0, 0, 1, incomingFactor);
+      + group(leader('Freisetzungsfaktor', stopX + 105, 166, stopX, 235), 0, 0, 1, incomingFactor);
     const finishing = visible(a.released, b.released, t);
     if (finishing) artwork += group(text('Polypeptidkette', 658, 39, 'label'), 0, 0, 1, finishing);
     const tRNAState = t < .5 ? a : b;
     const labelIndex = tRNAState.acceptor >= 0 ? tRNAState.acceptor : tRNAState.donor;
-    if (labelIndex >= 0 && !tRNAState.stop) artwork += leader('tRNA', codonX(labelIndex) + 72, 218, codonX(labelIndex) + 30, 226);
+    if (labelIndex >= 0 && !tRNAState.stop) artwork += leader('tRNA', codonX(labelIndex) + 68, 215, codonX(labelIndex) + 36, 228, 'start');
   }
   return artwork;
 }
@@ -187,9 +188,10 @@ function overviewScene(position: number, labels: boolean) {
 export function renderScene(module: Module, index: number, labels: boolean) {
   const i = Math.floor(index);
   const t = index - i;
+  const j = t === 0 ? i : i + 1;
   const geometry = module === 'overview' ? overviewScene(index, labels)
     : module === 'transcription'
-      ? transcribeScene(transcriptionSteps[i], transcriptionSteps[i + 1] ?? transcriptionSteps[i], t, labels)
-      : translateScene(translationSteps[i], translationSteps[i + 1] ?? translationSteps[i], t, labels);
+      ? transcribeScene(transcriptionSteps[i], transcriptionSteps[j], t, labels)
+      : translateScene(translationSteps[i], translationSteps[j], t, labels);
   return defs + geometry;
 }
