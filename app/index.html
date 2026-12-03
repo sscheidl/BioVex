@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Die Proteinbiosynthese Schritt für Schritt. Eine BioVex-Lernsimulation von TAUREON.">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Proteinbiosynthese · BioVex</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%2320443d'/%3E%3Cpath d='M13 8c0 12 14 12 14 24m0-24c0 12-14 12-14 24M15 13h10m-10 14h10' fill='none' stroke='%23cef1e3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- CSS -->
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" class="mark" aria-hidden="true"><rect width="40" height="40" rx="11"/><path d="M13 8c0 12 14 12 14 24m0-24c0 12-14 12-14 24M15 13h10m-10 14h10"/></svg>
+      <span>BioVex<small>TAUREON</small></span>
+    </div>
+    <nav class="tabs" aria-label="Abschnitte">
+      <button type="button" data-module="overview" aria-current="page">Überblick</button>
+      <button type="button" data-module="transcription">Transkription</button>
+      <button type="button" data-module="translation">Translation</button>
+    </nav>
+    <span class="grade">Biologie · Klasse 9</span>
+  </header>
+  <main id="lab">
+    <header class="page-heading">
+      <h1>Proteinbiosynthese</h1>
+      <p id="model-note">Vereinfachtes Modell einer eukaryotischen Zelle.</p>
+    </header>
+    <section class="workbench" aria-label="Simulation">
+      <div class="stage">
+        <div class="stage-bar">
+          <h2 id="module-name">Überblick</h2>
+          <div class="scene-options">
+            <label class="labels"><input type="checkbox" id="labels" checked> <span>Beschriftungen</span></label>
+            <button type="button" id="fullscreen" class="quiet" aria-label="Großansicht öffnen" title="Großansicht öffnen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
+              <span>Großansicht</span>
+            </button>
+          </div>
+        </div>
+        <div class="viewport">
+          <svg id="scene" viewBox="0 0 1120 430" role="img" aria-labelledby="module-name step-title" focusable="false"></svg>
+        </div>
+        <div class="legend" id="legend" aria-label="Farben der Basen" hidden>
+          <span><b data-base="A">A</b> Adenin</span><span id="thymine"><b data-base="T">T</b> Thymin</span><span><b data-base="G">G</b> Guanin</span><span><b data-base="C">C</b> Cytosin</span><span><b data-base="U">U</b> Uracil</span>
+        </div>
+      </div>
+      <div class="lesson">
+        <div class="step-number" id="step-number" aria-hidden="true">01</div>
+        <div class="step-copy" aria-live="polite" aria-atomic="true">
+          <h3 id="step-title">Die DNA bleibt im Zellkern</h3>
+          <p id="step-detail">Ein Ausschnitt der DNA liefert die Bauinformation für eine Kette aus Aminosäuren.</p>
+        </div>
+        <div class="progress">
+          <label for="timeline" id="progress-label">Schritt 1 von 5</label>
+          <input type="range" id="timeline" min="0" max="4" value="0">
+        </div>
+      </div>
+      <div class="controls" aria-label="Animationssteuerung">
+        <div class="transport">
+          <button type="button" id="reset" class="quiet" aria-label="Neustart" title="Neustart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.5 7M4 5v5h5"/></svg><span>Neustart</span></button>
+          <button type="button" id="previous" class="quiet" aria-label="Vorheriger Schritt" title="Vorheriger Schritt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5l-8 7 8 7zM6 5v14"/></svg><span>Zurück</span></button>
+          <button type="button" id="play" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5l11 7-11 7z"/></svg><span id="play-label">Start</span></button>
+          <button type="button" id="next" class="quiet" aria-label="Nächster Schritt" title="Nächster Schritt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l8 7-8 7zM18 5v14"/></svg><span>Weiter</span></button>
+        </div>
+        <label class="speed" for="speed">Tempo <select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+      </div>
+    </section>
+    <footer><span>BioVex · v0.1.0</span><span>Ein Lernmodell von TAUREON</span></footer>
+    <noscript>Für die Animation muss JavaScript aktiviert sein.</noscript>
+  </main>
+  <!-- JS -->
+</body>
+</html>
