@@ -1,0 +1,20 @@
+{
+  "name": "biovex-proteinbiosynthese",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "package": "node build.mjs && node package.mjs",
+    "check": "tsc",
+    "test": "node --test tests/model.test.mjs",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "esbuild": "0.27.3",
+    "typescript": "5.9.3"
+  }
+}

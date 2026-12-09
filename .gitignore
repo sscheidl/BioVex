@@ -1,0 +1,41 @@
+# Originalbestände und Arbeitskopien
+/PBS/
+/Meiose/
+/Mitose/
+/Replikation/
+/Biomembranen/
+/Diffusion/
+/Neuro1/
+/Neuro2/
+/fotosynthese/
+/zellatmung/
+03009*.jpg
+*.swf
+*.fla
+*.as
+*.abc
+*.dxr
+*.dir
+*.cst
+*.cxt
+*.dhx
+*.x32
+*.exe
+*.pdf
+/original/*
+!/original/README.md
+!/original/PBS.sha256
+
+# Lokale Werkzeuge und Untersuchungsartefakte
+/tools/vendor/
+/analysis/*
+!/analysis/README.md
+!/analysis/swf-inventory.json
+__pycache__/
+
+# Eigenständige Simulation und lokale Browseraufnahmen
+/app/node_modules/
+/app/dist/
+/app/test-results/
+/app/playwright-report/
+/app/screenshots/

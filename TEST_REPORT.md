@@ -1,0 +1,76 @@
+# Testbericht v0.1.0
+
+Geprüft am 3. Dezember 2026 unter Windows mit Node.js 24 und Playwright 1.58.2.
+
+## Dateibefunde
+
+- Die gebaute `app/dist/index.html` enthält JavaScript, CSS und die für die App benötigten Grafiken.
+- `python tools/inspect_original.py --verify` bestätigte im lokalen Altbestand alle 64 SHA-256-Prüfsummen aus `original/PBS.sha256`.
+- Die Buchner-Abbildungen lagen am 9. Dezember 2026 für den visuellen Abgleich vor. Die SVGs wurden danach in eigener Zeichnung an deren Formensprache angepasst.
+
+## Automatisierte Modelltests
+
+`npm run check`, `npm run build` und alle acht Tests aus `npm test` bestanden. Die Fälle decken DNA-Komplement, RNA-Synthese, Anticodons, Leseraster, Start und Stopp, Peptidübertragung, Reset und deterministische SVG-Zustände ab.
+
+Nachtrag vom 9. Dezember 2026: Der Schritt-Modus ist jetzt Standard. `npm run check`, `npm run build` und alle neun Tests aus `npm test` bestanden. Der neue Modelltest prüft das Anhalten nach einem Schritt, das Umschalten auf automatisches Abspielen und die reduzierte Bewegung. Der Browsertest „Flüssige Bewegung, Pause und Modulwechsel“ prüft zusätzlich das Anhalten nach einem Schritt, die Leertaste im Schritt-Modus und das automatische Abspielen. In Chromium und Playwright-WebKit bestanden fünf Browsertests, der Touch-Test in WebKit wurde wie unten beschrieben übersprungen.
+
+Nachtrag zur Grafiküberarbeitung vom 9. Dezember 2026: `npm run check`, `npm run build` und alle zehn Tests aus `npm test` bestanden. Der neue Modelltest belegt, dass das RNA-Rückgrat am Ende jeder Einbaubewegung ohne Sprung in den nächsten Zustand übergeht. Alle fünf Browsertests bestanden erneut, der Touch-Test in WebKit wurde übersprungen. Die Szenen wurden zusätzlich an Zwischenständen gerendert und auf Überlagerungen geprüft: Überblick an elf Positionen zwischen 0 und 4, Transkription und Translation an Haltepunkten und mitten in Übergängen.
+
+Nachtrag zu Tempo, Einführung und Paket vom 9. Dezember 2026: `npm run check`, `npm run package` und alle zwölf Tests aus `npm test` bestanden. Neu geprüft werden die längere Schrittdauer im Überblick und die sprungfreie Kamerafahrt der Einführung über alle Ebenen, auch bei reduzierter Bewegung. In Chromium und Playwright-WebKit bestanden sieben Browsertests, darunter die Einführung mit Überspringen, Neustart und ohne Autostart bei reduzierter Bewegung. Der Touch-Test in WebKit wurde übersprungen. Die Einführung erreichte in Chromium 60 Bilder pro Sekunde und in Windows-WebKit etwa 30. Das SCORM-1.2-Paket lief in einer nachgebauten Lernplattform fehlerfrei mit der Statusfolge incomplete → completed.
+
+## Lernplattform
+
+Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.
+
+## Prüfung des Auslieferungspakets durch Codex
+
+Geprüft wurden die zum PR-Stand `31d2233` gehörenden lokalen Auslieferungsdateien unter Windows mit Node.js 24.22.1, Chromium 145 und Playwright-WebKit 26. Der erfolgreiche Lauf in ByCS/Mebis ist oben dokumentiert. Manifest und Plattformimport waren damit für diese Nachprüfung erledigt.
+
+### ZIP-Aufbau
+
+**Dateibefund.** `BioVex-Proteinbiosynthese-0.1.0.zip` enthält auf der obersten Ebene die Offline-HTML, `LIESMICH.txt` und `BioVex-Proteinbiosynthese-0.1.0-SCORM12.zip`. Die enthaltene SCORM-ZIP stimmt bytegenau mit der separat erzeugten ZIP überein. Beide ZIPs bestanden die CRC-Prüfung. Für den Import ist die enthaltene Datei mit der Endung `-SCORM12.zip` vorgesehen.
+
+### Offline-HTML
+
+**Dateibefund.** Die Datei aus dem ZIP stimmt bis auf die Zeilenenden mit einem frisch erzeugten Build der geprüften Quellen überein.
+
+**Laufzeitbeobachtung.** Die entpackte HTML-Datei startete lokal über `file:`. In beiden Browsern funktionierten das Überspringen der Einführung, die Navigation durch alle drei Abschnitte, der Neustart und das Ausblenden der Beschriftungen. HTTP(S)-Zugriffe waren gesperrt. Die Simulation versuchte keinen HTTP(S)-Zugriff und löste im geprüften Ablauf keinen JavaScript-Fehler aus.
+
+### SCORM-Anbindung zur Laufzeit
+
+**Laufzeitbeobachtung in einem simulierten LMS.** Beide Browser meldeten beim ersten Start `incomplete`. Der Endschritt des Überblicks wurde beim Verlassen gespeichert und beim erneuten Start übernommen. Erst nach den Endschritten von Transkription und Translation wechselte der Status zu `completed`. Beim Verlassen wurden Sitzungszeit und der passende Exit-Wert übertragen. Pro Start erfolgte genau ein `LMSFinish`-Aufruf. Die Simulation lief auch ohne LMS-API. Der Adapter übermittelte keine Punktzahl.
+
+### Bekannte Schwachstellen
+
+**Laufzeitbeobachtungen im simulierten LMS.** Drei Randfälle waren in beiden Browsern reproduzierbar:
+
+- Lehnt das LMS das erste Schreiben von `completed` ab, bleibt der Status `incomplete`. Der Adapter versucht den Abschluss in derselben Sitzung auch nach erneutem Erreichen des Endschritts nicht noch einmal zu speichern.
+- Liefert das LMS in `cmi.suspend_data` einen JSON-Wert mit falschem Datentyp, etwa `true`, löst die Fortschrittsspeicherung einen JavaScript-Fehler aus.
+- Im simulierten Wiederholungsmodus `review` schreibt der Adapter nach Durchlaufen aller Endschritte den vorhandenen Status `passed` zu `completed` um. Ob eine konkrete Plattform diesen Schreibzugriff annimmt, hängt von ihrem Verhalten ab.
+
+**Dateibefund.** Unter Node.js 22 erfordert die Paketerstellung mindestens Version 22.2.0, da sie `zlib.crc32` verwendet. [Node.js-Dokumentation](https://nodejs.org/download/release/v22.4.0/docs/api/zlib.html#zlibcrc32data-value)
+
+### Behebung der Befunde
+
+Nachtrag vom 9. Dezember 2026: Alle vier Befunde sind behoben.
+
+- Die Anbindung prüft den Rückgabewert von `LMSSetValue`. Sie versucht einen abgelehnten Abschluss beim nächsten Erreichen eines Endschritts erneut, solange der Status nicht `completed` oder `passed` ist.
+- Aus `cmi.suspend_data` übernimmt sie nur ein einfaches Objekt mit den Abschnittsnamen. Andere Datentypen, Arrays und ungültiges JSON gelten als leerer Fortschritt.
+- Im Wiederholungsmodus (`cmi.core.lesson_mode` = `review`) schreibt sie weder Status noch Fortschritt noch Exit-Wert. Einen vorhandenen Status `completed` oder `passed` überschreibt sie in keinem Modus.
+- `package.json` verlangt Node.js 22.2 oder neuer (`engines`). Auf älteren Versionen bricht `npm run package` mit einer verständlichen Meldung ab.
+
+Die nachgebaute Lernplattform ist jetzt fester Bestandteil der Browsertests (`app/tests/scorm.spec.mjs`). Sie prüft Status, Fortsetzen und Abschluss, den erneuten Abschlussversuch, unbrauchbare Fortschrittsdaten und den Wiederholungsmodus. Gegen die alte Anbindung schlugen die drei Randfall-Tests fehl, gegen die neue bestehen sie. `npm run check`, `npm run package` und alle zwölf Tests aus `npm test` bestanden. In Chromium und Playwright-WebKit bestanden 15 Browsertests, der Touch-Test in WebKit wurde übersprungen. Zweimaliges Bauen ergab byte-gleiche ZIPs. Nach dieser Änderung wurde das Paket noch nicht erneut in ByCS/Mebis hochgeladen.
+
+## Laufzeitbeobachtungen
+
+| Browserkonfiguration | Ergebnis |
+|---|---|
+| Chromium 145, Desktop-Viewport 1440 × 900 | Offline-Ablauf, Navigation, Pause, Tempo, Beschriftungen, Großansicht und reproduzierbare Screenshots bestanden. |
+| Playwright-WebKit 26, Tablet-Viewport 1194 × 834 im Querformat | Offline-Ablauf, Navigation, Pause, Beschriftungen, Großansicht und reproduzierbare Screenshots bestanden. |
+| Chromium, emulierter Touch bei 1024 × 768 | Modulwechsel und Schrittsteuerung per Tap bestanden. |
+
+Die Browsertests öffneten den Build als lokale Datei und beobachteten keine HTTP-Anfragen oder JavaScript-Fehler im geprüften Unterrichtsablauf. Die acht PNGs liegen lokal in `app/screenshots/`. Sie zeigen Überblick, Transkription, Peptidbindung und das Stoppcodon je Browserkonfiguration.
+
+## Offene Geräteprüfung
+
+Der Test auf einem echten iPad mit Safari steht aus. Der Touch-Test unter Windows-WebKit wurde wegen verschobener emulierter Tap-Koordinaten bei der Host-DPI übersprungen. Großansicht, Schriftgrößen und tatsächliche Touch-Eingaben auf dem iPad müssen auf dem Gerät geprüft werden.

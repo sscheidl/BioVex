@@ -1,0 +1,45 @@
+# BioVex · Proteinbiosynthese v0.1.0
+
+Eine interaktive Lernsimulation von TAUREON für die 9. Klasse am bayerischen Gymnasium. Sie zeigt den Weg von der DNA im Zellkern über die Transkription und den mRNA-Export bis zur Aminosäurekette am Ribosom.
+
+## Im Unterricht öffnen
+
+Auf einem Desktop-Rechner die gebaute Datei `app/dist/index.html` im Browser öffnen. Die HTML-Datei enthält die gesamte Simulation und funktioniert lokal ohne Internet. Für iPads die Datei als `index.html` auf einem statischen Schulserver oder über eine HTML-fähige Lernplattform bereitstellen und in Safari im Querformat öffnen. In der **Großansicht** bleiben Szene und Steuerung sichtbar.
+
+Die Simulation startet im Schritt-Modus. **Start** spielt den nächsten Schritt ab und hält am folgenden Haltepunkt an. Mit **Automatisch abspielen** läuft die Simulation bis zum Ende des Abschnitts. **Pause** hält die Bewegung an. **Weiter** und **Zurück** führen zu einzelnen Haltepunkten. Der Fortschrittsregler springt direkt zu einem Schritt. Pfeiltasten und Leertaste steuern die Animation zusätzlich, wenn kein Bedienelement den Fokus hat. Die Leertaste geht im Schritt-Modus einen Schritt weiter und startet oder pausiert beim automatischen Abspielen.
+
+Beim Öffnen läuft einmal eine Einführung von etwa 26 Sekunden. Die Kamera fliegt von der Mundschleimhaut in eine ihrer Zellen, auf den Zellkern, in eine Kernpore und durch sie hindurch ins Kernplasma. Dort geht die Einführung in den Überblick über. **Einführung überspringen**, jede Steuerung sowie Esc, Eingabe, Leertaste und die Pfeiltasten beenden sie sofort. **Reise in die Zelle** spielt sie erneut ab. Bei reduzierter Bewegung startet sie nicht von selbst und springt beim erneuten Abspielen von Station zu Station.
+
+## Bauen und prüfen
+
+Voraussetzung für die Entwicklung ist Node.js 22.2 oder neuer. Die Befehle laufen im Unterordner `app`.
+
+```sh
+npm ci
+npm run check
+npm run build
+npm test
+npx playwright install chromium webkit
+npm run test:browser
+```
+
+Der Build liegt in `app/dist/index.html`. `npm run package` erzeugt zusätzlich `app/dist/BioVex-Proteinbiosynthese-<Version>.zip` mit der Offline-HTML, einer Kurzanleitung und einem SCORM-1.2-Paket für Mebis/Moodle. Das SCORM-Paket meldet „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in allen drei Abschnitten der letzte Schritt erreicht wurde. Die Anbindung in `app/scorm/scorm.js` beobachtet nur die Fortschrittsanzeige und lässt die Simulation unverändert. Playwright legt Aufnahmen in `app/screenshots/` ab. Für einen lokalen HTTP-Test den Ordner `app/dist` mit einem statischen Server bereitstellen.
+
+## Gemeinsames Beispiel
+
+| Struktur | Folge |
+|---|---|
+| Nicht-codogener DNA-Strang | 5′–ATG GCT TTC GAA TAA–3′ |
+| Codogener DNA-Strang | 3′–TAC CGA AAG CTT ATT–5′ |
+| mRNA | 5′–AUG GCU UUC GAA UAA–3′ |
+| Polypeptid | Methionin – Alanin – Phenylalanin – Glutaminsäure |
+
+Die Simulation zeigt einen kurzen Ausschnitt eines eukaryotischen Vorgangs. RNA-Reifung, regulatorische Bereiche und die molekularen Details der Start- und Stoppmechanismen sind ausgeblendet.
+
+- [Gestaltungsrichtlinien](STYLE_GUIDE.md)
+- [Architektur](ARCHITECTURE.md)
+- [Testbericht](TEST_REPORT.md)
+- [Roadmap](ROADMAP.md)
+- [Quellen](SOURCES.md)
+
+In Arbeitskopien mit der vorausgegangenen Flash-Machbarkeitsstudie liegt deren Dokumentation separat in `docs/STATUS.md`. Die neue Simulation kann unabhängig davon gebaut und ausgeführt werden.
