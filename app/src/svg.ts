@@ -13,67 +13,92 @@ export const stroke = (d: string, color: string, width: number, extra = '') =>
 export const line = (points: readonly Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join(' ');
 export const text = (value: string, x: number, y: number, kind = 'label', anchor = 'middle') =>
   `<text class="${kind}" x="${n(x)}" y="${n(y)}" text-anchor="${anchor}">${value}</text>`;
-export const arrow = (points: readonly Point[], color = '#5c6e7c', width = 2) =>
+export const arrow = (points: readonly Point[], color = '#2e2e2e', width = 2.2) =>
   stroke(line(points), color, width, 'marker-end="url(#arrow)"');
 export function leader(value: string, x: number, y: number, toX: number, toY: number, anchor = 'middle') {
   const startX = anchor === 'start' ? x - 5 : anchor === 'end' ? x + 5 : x;
   const startY = toY < y - 22 ? y - 20 : y + 6;
-  return stroke(line([[startX, startY], [startX, (startY + toY) / 2], [toX, toY]]), '#80919c', 1.4)
-    + `<circle cx="${toX}" cy="${toY}" r="2.4" fill="#80919c"/>` + text(value, x, y, 'label', anchor);
+  return stroke(line([[startX, startY], [startX, (startY + toY) / 2], [toX, toY]]), '#6f6f6f', 1.3)
+    + `<circle cx="${n(toX)}" cy="${n(toY)}" r="2.4" fill="#6f6f6f"/>` + text(value, x, y, 'label', anchor);
 }
 
-const colors = {
-  A: ['#ffbda9', '#ec9179'], T: ['#a4ddba', '#6db88a'], G: ['#ade3f5', '#71bfdc'],
-  C: ['#ffedab', '#efc561'], U: ['#e7efb0', '#bed17e'], dna: ['#c5afd9', '#9279af'],
-  rna: ['#b2d8d0', '#649c91'], enzyme: ['#f5d9b2', '#e3b787'],
-  ribo: ['#d3eaf5', '#93bed6'], small: ['#b2d5e7', '#72a9c7'], trna: ['#849bd7', '#526bb0'],
-  nucleus: ['#f0eef9', '#e8e4f4'], pore: ['#c5b7df', '#8c7eb2'],
-  Met: ['#f8b8ba', '#e38992'], Ala: ['#f8d49f', '#dfac66'],
-  Phe: ['#ddc1ed', '#ba95d2'], Glu: ['#a9d8bd', '#73ad92'],
-};
-export const defs = '<defs>' + Object.entries(colors).map(([id, [light, dark]]) =>
-  `<linearGradient id="${id}" x1="0%" y1="0%" x2="75%" y2="100%"><stop stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient>`).join('')
-  + '<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L6 4L1 7" fill="none" stroke="#647889" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
+/** Länge einer Base vom Rückgrat bis zur Paarungslinie. Gepaarte Rückgrate liegen 2 × BASE auseinander. */
+export const BASE = 28;
+/** Lage der Aminosäure über der Anticodon-Wurzel einer beladenen tRNA. */
+export const AMINO_Y = -148;
+const HALF = 7.5;
 
-const tips: Record<Base, string> = {
-  A: 'V18 H6 C6 25 -6 25 -6 18 H-12',
-  T: 'V22 H6 C6 15 -6 15 -6 22 H-12',
-  U: 'V22 H6 C6 15 -6 15 -6 22 H-12',
-  G: 'V17 H7 L0 24 L-7 17 H-12',
-  C: 'V22 H7 L0 15 L-7 22 H-12',
+const baseColors: Record<Base, readonly [string, string]> = {
+  A: ['#f5937c', '#d8453a'],
+  T: ['#62b98b', '#2d8a5b'],
+  U: ['#c6e39f', '#7cb556'],
+  G: ['#78cff3', '#1f9fd8'],
+  C: ['#fed98d', '#e6a81f'],
 };
+// Formsignale: Rundung (A) passt in eine runde Aussparung (T, U), Spitze (G) in eine Kerbe (C).
+const ends: Record<Base, string> = {
+  A: `V${BASE} A${HALF} ${HALF} 0 0 0 ${HALF} ${BASE}`,
+  T: `V${BASE} A${HALF} ${HALF} 0 0 1 ${HALF} ${BASE}`,
+  U: `V${BASE} A${HALF} ${HALF} 0 0 1 ${HALF} ${BASE}`,
+  G: `V${BASE} L0 ${BASE + 8} L${HALF} ${BASE}`,
+  C: `V${BASE} L0 ${BASE - 8} L${HALF} ${BASE}`,
+};
+
+const linear = (id: string, from: string, to: string, x2 = '0%', y2 = '100%') =>
+  `<linearGradient id="${id}" x1="0%" y1="0%" x2="${x2}" y2="${y2}"><stop stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient>`;
+export const defs = '<defs>'
+  + linear('ribo', '#c3daee', '#5d8dbb', '60%', '100%')
+  + linear('lobe', '#ffffff', '#d6e7f5', '100%', '0%')
+  + linear('enzyme', '#f8e6c9', '#e9c690')
+  + linear('pore', '#cdbbe5', '#8e77ba')
+  + '<radialGradient id="small" cx="50%" cy="42%" r="62%"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#dcf0fc"/><stop offset="1" stop-color="#98cdee"/></radialGradient>'
+  + '<radialGradient id="nucleus" cx="32%" cy="45%" r="78%"><stop stop-color="#f7f3fc"/><stop offset=".68" stop-color="#e7ddf3"/><stop offset="1" stop-color="#cbb7e2"/></radialGradient>'
+  + '<marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L8 5L1 9Z" fill="#2e2e2e"/></marker></defs>';
+
 export function baseTile(base: Base, x: number, y: number, direction = 1, scale = 1, letters = true) {
-  return group(path(`M-12 0 H12 ${tips[base]} Z`, `transform="scale(1 ${direction})" fill="url(#${base})" stroke="#46424f" stroke-opacity=".27" stroke-width=".85" stroke-linejoin="round"`)
-    + (letters ? text(base, 0, direction * 11 + 4, 'base-letter') : ''), x, y, scale);
+  const [fill, outline] = baseColors[base];
+  return group(path(`M-${HALF} -3 ${ends[base]} V-3 Z`, `transform="scale(1 ${direction})" fill="${fill}" stroke="${outline}" stroke-width="1.3" stroke-linejoin="round"`)
+    + (letters ? text(base, 0, direction * BASE * .45 + 4.5, 'base-letter') : ''), x, y, scale);
 }
 
-export function nucleotide(base: Base, x: number, y: number, opacity: number, letters: boolean) {
-  return group(stroke('M-16 -10L0 -5', '#74a59c', 4)
-    + '<circle cx="-19" cy="-11" r="5" fill="#b9dcd4" stroke="#608e84"/>'
-    + path('M-8 -8L0 -13L8 -8L5 0H-5Z', 'fill="url(#rna)" stroke="#648c86"')
-    + baseTile(base, 0, 0, 1, 1, letters), x, y, 1, opacity);
+/** Phosphat (orange) und Ribose (violett) eines freien Nukleotids. Beim Einbau gehen sie im Rückgrat auf. */
+export const sugarPhosphate = () => stroke('M-14 -18L-5 -11', '#8f8f8f', 1.6)
+  + '<circle cx="-16" cy="-20" r="5" fill="#fcc987" stroke="#e0963a" stroke-width="1.2"/>'
+  + path('M0 -16L6.7 -11.2L4.1 -3.3H-4.1L-6.7 -11.2Z', 'fill="#a98bd0" stroke="#6f55a3" stroke-width="1.2" stroke-linejoin="round"');
+export function nucleotide(base: Base, x: number, y: number, opacity: number, letters: boolean, scale = 1) {
+  return group(baseTile(base, 0, 0, 1, 1, letters) + sugarPhosphate(), x, y, scale, opacity);
 }
 
-function backbone(d: string, kind: 'dna' | 'rna', width: number) {
-  return stroke(d, kind === 'dna' ? '#705987' : '#396d67', width + 2)
-    + stroke(d, kind === 'dna' ? '#a58cbe' : '#78ad9f', width)
-    + stroke(d, '#fff', Math.max(1, width * .19), 'stroke-opacity=".28"');
+const bands = {
+  coding: ['#857f93', '#c9b7e0'],
+  template: ['#857f93', '#c5daee'],
+  rna: ['#3d2c78', '#7d64bb'],
+} as const;
+export type Band = keyof typeof bands;
+export function backbone(d: string, kind: Band, width: number) {
+  const [outline, fill] = bands[kind];
+  return stroke(d, outline, width + 2.6)
+    + stroke(d, fill, width)
+    + stroke(d, '#fff', Math.max(1, width * .22), 'stroke-opacity=".35"');
 }
-export function strand(bases: readonly Base[], points: readonly Point[], kind: 'dna' | 'rna', direction = 1, scale = 1, letters = true, smooth = false) {
+/** `reach` verlängert das Rückgrat über die letzte Base hinaus, ohne eine weitere Base zu zeichnen. */
+export function strand(bases: readonly Base[], points: readonly Point[], kind: Band, direction = 1, scale = 1, letters = true, smooth = false, reach?: Point) {
   if (!points.length) return '';
-  const first: Point = [points[0][0] - 15 * scale, points[0][1]];
-  const end = points[points.length - 1];
-  const last: Point = [end[0] + 15 * scale, end[1]];
-  const full = [first, ...points, last];
+  const first: Point = [points[0][0] - 16 * scale, points[0][1]];
+  const course = reach ? [...points, reach] : points;
+  const end = course[course.length - 1];
+  const last: Point = [end[0] + 16 * scale, end[1]];
+  const full = [first, ...course, last];
   const d = smooth ? full.slice(1).reduce((curve, p, i) => {
     const previous = full[i];
     const midpoint = n((previous[0] + p[0]) / 2);
     return curve + ` C${midpoint} ${n(previous[1])} ${midpoint} ${n(p[1])} ${n(p[0])} ${n(p[1])}`;
   }, line([first])) : line(full);
   return points.map(([x, y], i) => baseTile(bases[i], x, y, direction, scale, letters)).join('')
-    + backbone(d, kind, 6 * scale);
+    + backbone(d, kind, 9 * scale);
 }
 
+/** Doppelhelix als verdrilltes Band mit hellblauer Rück- und lavendelfarbener Vorderseite. */
 export function helix(coding: readonly DnaBase[], width: number, radius: number) {
   const segments = 144;
   const angle = (i: number) => Math.PI * (.3 + 4 * i / segments);
@@ -86,8 +111,7 @@ export function helix(coding: readonly DnaBase[], width: number, radius: number)
       if (visible) points.push(xyz(i, side));
       if (points.length && (!visible || i === segments)) {
         if (!visible) points.push(xyz(i, side));
-        runs += stroke(line(points), front ? '#705987' : '#8e7c9f', front ? 11 : 9)
-          + stroke(line(points), front ? 'url(#dna)' : '#b6a4c7', front ? 8 : 6);
+        runs += stroke(line(points), '#857f93', 13) + stroke(line(points), front ? '#c9b7e0' : '#c5daee', 10);
         points = [];
       }
     }
@@ -97,47 +121,70 @@ export function helix(coding: readonly DnaBase[], width: number, radius: number)
   const pairs = coding.map((base, j) => {
     const i = segments * (j + .5) / coding.length;
     const [x, y] = xyz(i, 1);
-    return stroke(line([[x, y], [x, 0]]), colors[base][1], 6)
-      + stroke(line([[x, 0], [x, -y]]), colors[opposite[j]][1], 6);
+    const bar = (b: DnaBase, from: number, to: number) => {
+      const [fill, outline] = baseColors[b];
+      return stroke(line([[x, from], [x, to]]), outline, 9, 'stroke-linecap="butt"') + stroke(line([[x, from], [x, to]]), fill, 6.4, 'stroke-linecap="butt"');
+    };
+    return bar(base, y, y > 0 ? 1.5 : -1.5) + bar(opposite[j], y > 0 ? -1.5 : 1.5, -y);
   }).join('');
   return ribbons(false) + pairs + ribbons(true);
 }
 
 export const polymerase = () => path('M-108 -1C-112 -41 -74 -79 -35 -77C-12 -94 43 -81 57 -62C87 -63 112 -34 108 -6C122 23 89 58 57 58C35 80 0 75 -22 67C-57 83 -92 57 -92 34C-112 28 -119 14 -108 -1Z',
-  'fill="url(#enzyme)" stroke="#af7952" stroke-width="2"')
-  + stroke('M-93 -19C-80 -49 -55 -63 -31 -61C-13 -76 24 -71 41 -60', '#fff1db', 4, 'stroke-opacity=".62"');
+  'fill="url(#enzyme)" stroke="#c39258" stroke-width="2"')
+  + stroke('M-93 -19C-80 -49 -55 -63 -31 -61C-13 -76 24 -71 41 -60', '#fff6e8', 4, 'stroke-opacity=".7"');
 
-export const largeRibosome = () => path('M-131 6C-153 -19 -141 -55 -118 -66C-123 -102 -84 -137 -49 -129C-23 -160 26 -160 49 -138C78 -144 110 -121 111 -94C144 -78 154 -45 133 -18C148 6 118 26 92 19C69 34 46 14 26 14C8 14 -9 29 -28 23C-53 16 -62 12 -84 22C-103 29 -124 23 -131 6Z',
-  'fill="url(#ribo)" stroke="#5d8ba6" stroke-width="2')
-  + stroke('M-114 -40C-109 -57 -98 -65 -97 -76C-95 -100 -72 -120 -51 -116M-30 -130C-8 -144 21 -143 35 -131', '#edfaff', 4, 'stroke-opacity=".65"');
-export const smallRibosome = () => path('M-138 -14C-146 -31 -120 -39 -96 -33C-56 -24 -34 -35 -3 -32C21 -34 43 -23 77 -29C109 -35 141 -29 139 -10C141 3 127 14 112 19C85 25 76 41 54 44C22 49 12 38 -9 39C-41 47 -52 37 -73 31C-102 34 -132 18 -138 -14Z',
-  'fill="url(#small)" stroke="#53809c" stroke-width="2"')
-  + stroke('M-124 -23C-100 -30 -80 -20 -56 -22M-34 -23C-12 -27 13 -25 28 -23', '#dbf0fa', 3, 'stroke-opacity=".7"');
+/** Große Untereinheit als Kuppel mit drei hellen Kammern. Ursprung: Mitte der Unterkante. */
+export const largeRibosome = () => path('M-230 -4C-238 -126 -148 -215 0 -215C148 -215 238 -126 230 -4C150 6 -150 6 -230 -4Z',
+  'fill="url(#ribo)" stroke="#55799b" stroke-width="2"')
+  + [-165, 0, 165].map(x => {
+    const top = x ? -142 : -192;
+    return `<rect x="${x - 30}" y="${top}" width="60" height="${-16 - top}" rx="30" fill="url(#lobe)" opacity=".4"/>`;
+  }).join('');
+/** Kleine Untereinheit als flaches Kissen. Ursprung: Mitte. */
+export const smallRibosome = () => path('M-200 -20C-202 -34 -160 -32 -110 -28C-40 -23 40 -23 110 -28C160 -32 202 -34 200 -20C204 12 184 32 146 30C96 27 48 16 0 16C-48 16 -96 27 -146 30C-184 32 -204 12 -200 -20Z',
+  'fill="url(#small)" stroke="#6aa6cc" stroke-width="2"');
 
+const spokes = (cx: number, cy: number, r: number, count: number) => Array.from({ length: count }, (_, k) => {
+  const a = 2 * Math.PI * k / count;
+  return `M${n(cx + Math.cos(a) * r * .38)} ${n(cy + Math.sin(a) * r * .38)}L${n(cx + Math.cos(a) * r * .72)} ${n(cy + Math.sin(a) * r * .72)}`;
+}).join('');
+/** tRNA als Kleeblatt mit Sprossen. Ursprung: Unterkante der Anticodon-Schleife, das Anticodon hängt nach unten. */
 export function trna(anticodon: string, scale = 1, letters = true) {
-  const shape = path('M-8 -77Q0 -88 8 -77L9 -56Q13 -49 22 -61Q37 -72 48 -59Q57 -46 41 -36Q30 -31 17 -38Q14 -27 23 -17Q27 -10 20 1H-20Q-27 -10 -23 -17Q-14 -27 -17 -38Q-30 -31 -41 -36Q-57 -46 -48 -59Q-37 -72 -22 -61Q-13 -49 -9 -56Z',
-    'fill="url(#trna)" stroke="#3b528e" stroke-width="1.8"')
-    + stroke('M-34 -56Q-27 -59 -21 -53M-5 -74L-4 -57', '#c4d2f3', 2.5);
-  return group(shape + [...anticodon].map((base, i) => baseTile(base as Base, (i - 1) * 29, 0, 1, .77, letters)).join('')
-    + stroke('M-35 0H35', '#526bb0', 5), 0, 0, scale);
+  const blue = '#4a5fb0';
+  const rung = '#6c6c6c';
+  const loop = '#eef1fb';
+  const shape = path('M-8 -36C-30 -36 -42 -18 -42 0H42C42 -18 30 -36 8 -36', `fill="${loop}" stroke="${blue}" stroke-width="3"`)
+    + stroke('M-22 -8L-17 -13M22 -8L17 -13M0 -22V-15', rung, 2.4)
+    + stroke('M-8 -44H8M-8 -52H8M-8 -60H8M-18 -66V-82M-26 -66V-82M-34 -66V-82M18 -66V-82M26 -66V-82M34 -66V-82M-8 -90H8M-8 -98H8M-8 -106H8M-8 -114H8', rung, 3, 'stroke-linecap="butt"')
+    + `<circle cx="-53" cy="-74" r="13.5" fill="${loop}" stroke="${blue}" stroke-width="3"/><circle cx="53" cy="-74" r="13.5" fill="${loop}" stroke="${blue}" stroke-width="3"/>`
+    + stroke(spokes(-53, -74, 13.5, 8) + spokes(53, -74, 13.5, 8), rung, 2)
+    + stroke('M8 -126V-82H40M40 -66H8V-36M-8 -36V-66H-40M-40 -82H-8V-118', blue, 3)
+    + '<circle cx="8" cy="-131" r="5" fill="#b9bcc2" stroke="#7d8088" stroke-width="1.2"/>';
+  return group([...anticodon].map((base, i) => baseTile(base as Base, (i - 1) * 30, 0, 1, 1, letters)).join('') + shape, 0, 0, scale);
 }
 
+const aminoShapes: Partial<Record<AminoAcid, string>> = {
+  Met: '<ellipse rx="21" ry="15" fill="#fcd46e" stroke="#d9a11d"',
+  Ala: '<path d="M-18 0L-9 -15.6H9L18 0L9 15.6H-9Z" fill="#cdb0e6" stroke="#8a5bb0"',
+  Phe: '<rect x="-20" y="-14" width="40" height="28" rx="9" fill="#f6a58f" stroke="#cf5236"',
+  Glu: '<circle r="16" fill="#a8d0ea" stroke="#4f93bf"',
+};
 export function amino(acid: AminoAcid, x: number, y: number, letters = true) {
-  const fill = acid in colors ? `url(#${acid})` : '#e8c9a8';
-  return group(path('M-22 -3Q-23 -16 -11 -19Q1 -24 13 -17Q25 -12 23 2Q24 14 11 19Q-1 24 -13 17Q-24 13 -22 -3Z',
-    `fill="${fill}" stroke="#735b6a" stroke-opacity=".65" stroke-width="1.4"`)
-    + stroke('M-15 -9Q-11 -15 -3 -15', '#fff', 2.5, 'stroke-opacity=".53"')
-    + (letters ? text(acid, 0, 5, 'acid-letter') : ''), x, y);
+  const shape = aminoShapes[acid] ?? '<path d="M0 -17C12 -17 16 -4 10 8C6 16 -6 16 -10 8C-16 -4 -12 -17 0 -17Z" fill="#d8bc98" stroke="#9a7a52"';
+  return group(`${shape} stroke-width="1.6"/>`
+    + (letters ? text(acid, 0, 4.5, 'acid-letter') : ''), x, y);
 }
 export function peptide(acids: readonly AminoAcid[], points: readonly Point[], letters = true) {
-  return (points.length > 1 ? stroke(line(points), '#806879', 5) : '')
+  return (points.length > 1 ? stroke(line(points), '#8e9096', 3.5) : '')
     + points.map(([x, y], i) => amino(acids[i], x, y, letters)).join('');
 }
 export const nucleus = () => path('M-34 -35H430C522 -35 567 33 560 112C552 196 511 228 528 305C545 368 500 447 431 485H-34Z',
-  'fill="url(#nucleus)" stroke="#c5b9da" stroke-width="11"')
-  + stroke('M430 -35C522 -35 567 33 560 112C552 196 511 228 528 305C545 368 500 447 431 485', '#f8f5fe', 3.5);
+  'fill="url(#nucleus)" stroke="#b8a3d8" stroke-width="12"')
+  + stroke('M430 -35C522 -35 567 33 560 112C552 196 511 228 528 305C545 368 500 447 431 485', '#f3eefb', 3.5);
 export const pore = () => path('M-18 -26C-3 -32 18 -28 23 -20L19 -11H-17ZM-18 25C-3 31 18 27 23 19L19 10H-17Z',
-  'fill="url(#pore)" stroke="#8c7eab" stroke-width="2"')
+  'fill="url(#pore)" stroke="#7f68a8" stroke-width="2"')
   + stroke('M-18 -11H20M-18 10H20', '#fff', 4);
-export const releaseFactor = () => path('M-25 -50Q-12 -66 -1 -48Q11 -69 27 -54Q40 -47 23 -32L9 -22V-4Q0 6 -9 -4V-24Q-36 -27 -25 -50Z',
-  'fill="#eacfa4" stroke="#af8352" stroke-width="2"');
+/** Freisetzungsfaktor in Größe einer tRNA. Ursprung: Unterkante. */
+export const releaseFactor = () => path('M-26 0C-30 -30 -14 -46 -22 -70C-30 -98 -8 -118 10 -112C32 -106 36 -82 24 -66C14 -50 30 -28 26 0Z',
+  'fill="#f0d5a8" stroke="#b9874f" stroke-width="2"');

@@ -14,7 +14,7 @@ const transcription: Transcription[] = [
   dna,
   { ...attached, title: 'RNA-Polymerase lagert sich an', detail: 'Im Zellkern bindet die RNA-Polymerase an die DNA.' },
   { ...attached, open: 0, title: 'Die DNA öffnet sich lokal', detail: 'Eine kleine Öffnung legt den codogenen Strang als Vorlage frei. Der übrige Doppelstrang bleibt gepaart.' },
-  { ...attached, open: 0, incoming: true, title: 'Ein passendes RNA-Nukleotid lagert sich an', detail: `An ${template[0]} der DNA-Vorlage passt ${transcript[0]} der RNA. In der RNA paart Uracil mit Adenin.` },
+  { ...attached, open: 0, incoming: true, title: 'Ein passendes RNA-Nukleotid lagert sich an', detail: `An ${template[0]} der DNA-Vorlage passt ${transcript[0]} der RNA. Trägt die Vorlage ein A, baut die RNA-Polymerase Uracil statt Thymin ein.` },
 ];
 for (let i = 0; i < transcript.length; i += 1) {
   transcription.push({

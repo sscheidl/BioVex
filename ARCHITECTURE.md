@@ -9,7 +9,7 @@
 | `app/src/scenes.ts` | Positionierung der SVG-Objekte und Interpolation zwischen benachbarten Zuständen |
 | `app/src/main.ts` | DOM, Eingaben, Ansicht und Bildtakt |
 
-Die RNA entsteht aus dem codogenen DNA-Strang. Die Translation leitet Codons, Anticodons und Kette aus dieser RNA ab. Die Schrittlisten benennen fachliche Haltepunkte. Sie geben beispielsweise an, welche tRNA gebunden ist und an welcher tRNA die Kette hängt. Die SVG-Szenen lesen diese Zustände und interpolieren Positionen, Kurven und Sichtbarkeit. Jeder dargestellte Zustand hängt von der Modulposition und der gewählten Beschriftung ab. Auf dem Rückweg erscheint derselbe Zwischenstand.
+Die RNA entsteht aus dem codogenen DNA-Strang. Die Translation leitet Codons, Anticodons und Kette aus dieser RNA ab. Die Schrittlisten benennen fachliche Haltepunkte. Sie geben beispielsweise an, welche tRNA gebunden ist und an welcher tRNA die Kette hängt. Die SVG-Szenen lesen diese Zustände und interpolieren Positionen, Kurven und Sichtbarkeit. Jeder dargestellte Zustand hängt von der Modulposition und der gewählten Beschriftung ab. Auf dem Rückweg erscheint derselbe Zwischenstand. Der Überblick berechnet seine Choreografie direkt aus der Position zwischen 0 und 4. Die mRNA folgt dort einem festen Weg aus Kurven, die einzelnen Basen richten sich nach dessen Tangente aus.
 
 Standardmäßig hält die Wiedergabe nach jedem Schritt an. Erst mit „Automatisch abspielen“ folgen die Haltepunkte nacheinander bis zum Ende des Abschnitts. Bei pausierter Wiedergabe steht auch die Bildposition. Der Fortschrittsregler setzt einen stabilen Haltepunkt direkt. Modulwechsel und Neustart setzen den Zeitgeber zurück. Bei reduzierter Bewegung springt die Darstellung direkt zu den Haltepunkten.
 

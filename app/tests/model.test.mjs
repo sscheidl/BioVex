@@ -114,6 +114,17 @@ test('Automatisches Abspielen hält am Ende und ist reproduzierbar', () => {
   assert.deepEqual([...new Set(run(true))], [1, 2]);
 });
 
+test('Der Einbau eines RNA-Nukleotids endet ohne Sprung im nächsten Zustand', () => {
+  const backbone = svg => [...svg.matchAll(/<path d="([^"]+)" fill="none" stroke="#3d2c78"/g)].map(m => m[1]).join(' ');
+  const numbers = d => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
+  for (let step = 5; step < transcriptionSteps.length - 1; step += 1) {
+    const before = numbers(backbone(renderScene('transcription', step - 1e-6, true)));
+    const after = numbers(backbone(renderScene('transcription', step, true)));
+    assert.equal(before.length, after.length, `Schritt ${step}`);
+    assert.ok(before.every((value, i) => Math.abs(value - after[i]) < .05), `Schritt ${step}`);
+  }
+});
+
 test('Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
   for (const [module, steps] of Object.entries({ overview: overviewSteps, transcription: transcriptionSteps, translation: translationSteps })) {
     for (let i = 0; i < steps.length; i += .25) {

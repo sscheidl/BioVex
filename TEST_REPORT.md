@@ -6,13 +6,15 @@ Geprüft am 3. Dezember 2026 unter Windows mit Node.js 24 und Playwright 1.58.2.
 
 - Die gebaute `app/dist/index.html` enthält JavaScript, CSS und die für die App benötigten Grafiken.
 - `python tools/inspect_original.py --verify` bestätigte im lokalen Altbestand alle 64 SHA-256-Prüfsummen aus `original/PBS.sha256`.
-- Die vier im Auftrag angegebenen Buchner-JPEGs wurden in den zugänglichen Referenzordnern nicht gefunden. Der visuelle Abgleich mit den Originalabbildungen steht aus.
+- Die Buchner-Abbildungen lagen am 9. Dezember 2026 für den visuellen Abgleich vor. Die SVGs wurden danach in eigener Zeichnung an deren Formensprache angepasst.
 
 ## Automatisierte Modelltests
 
 `npm run check`, `npm run build` und alle acht Tests aus `npm test` bestanden. Die Fälle decken DNA-Komplement, RNA-Synthese, Anticodons, Leseraster, Start und Stopp, Peptidübertragung, Reset und deterministische SVG-Zustände ab.
 
 Nachtrag vom 9. Dezember 2026: Der Schritt-Modus ist jetzt Standard. `npm run check`, `npm run build` und alle neun Tests aus `npm test` bestanden. Der neue Modelltest prüft das Anhalten nach einem Schritt, das Umschalten auf automatisches Abspielen und die reduzierte Bewegung. Der Browsertest „Flüssige Bewegung, Pause und Modulwechsel“ prüft zusätzlich das Anhalten nach einem Schritt, die Leertaste im Schritt-Modus und das automatische Abspielen. In Chromium und Playwright-WebKit bestanden fünf Browsertests, der Touch-Test in WebKit wurde wie unten beschrieben übersprungen.
+
+Nachtrag zur Grafiküberarbeitung vom 9. Dezember 2026: `npm run check`, `npm run build` und alle zehn Tests aus `npm test` bestanden. Der neue Modelltest belegt, dass das RNA-Rückgrat am Ende jeder Einbaubewegung ohne Sprung in den nächsten Zustand übergeht. Alle fünf Browsertests bestanden erneut, der Touch-Test in WebKit wurde übersprungen. Die Szenen wurden zusätzlich an Zwischenständen gerendert und auf Überlagerungen geprüft: Überblick an elf Positionen zwischen 0 und 4, Transkription und Translation an Haltepunkten und mitten in Übergängen.
 
 ## Laufzeitbeobachtungen
 

@@ -1,21 +1,26 @@
 # Gestaltungsrichtlinien
 
-Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten. Helle Flächen, dezente Farbverläufe und dunklere Konturen geben den Molekülen Tiefe. Zellkern und Zellplasma sind im Überblick durch unterschiedliche Flächenfarben und die Kernhülle abgegrenzt.
+Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten. Die Grafiken folgen der Formensprache eines Schulbuchschemas: flache Farbflächen mit dunklerer Kontur in derselben Farbe, schlanke Basenstäbchen und wenige weiche Verläufe nur bei Zellkern und Ribosom. Im Überblick ist der Zellkern lavendelfarben, das Zellplasma hellgelb. Kernhülle und Kernpore grenzen beide Bereiche ab.
 
 | Objekt | Grundfarbe | Formsignal |
 |---|---|---|
-| Adenin | Lachs | Rundes Ende |
+| Adenin | Lachsrot | Rundes Ende |
 | Thymin | Grün | Runde Aussparung |
 | Uracil | Hellgrün | Runde Aussparung |
-| Guanin | Hellblau | Keil |
-| Cytosin | Gelb | Keilaussparung |
-| DNA-Rückgrat | Violett | Doppelte Linie mit abwechselnden Vorder- und Hintersträngen in der Helix |
-| RNA-Rückgrat | Blaugrün | Einzelne Linie mit Basen |
-| RNA-Polymerase | Sand | Unregelmäßige Hülle um die lokale Öffnung |
-| Ribosomenuntereinheiten | Hellblau | Große obere und flache untere Form |
-| tRNA | Blau | Gefaltete Silhouette mit Anticodon am unteren Ende |
-| Polypeptid | Rosa, Apricot, Flieder, Grün | Verbund einzelner Aminosäuren |
+| Guanin | Hellblau | Spitze |
+| Cytosin | Gelb | Kerbe |
+| DNA-Rückgrat | Lavendel und Hellblau mit grauer Kontur | Verdrilltes Band; im Detail zwei gegenläufige Bänder |
+| RNA-Rückgrat | Violett | Einzelnes Band, die Basen stehen senkrecht darauf |
+| Freies Nukleotid | Orange und Violett | Phosphatkreis und Ribose-Fünfeck an der Base |
+| RNA-Polymerase | Sand, durchscheinend | Unregelmäßige Hülle um die lokale Öffnung |
+| Große Untereinheit | Blau mit hellen Kammern | Kuppel, in deren Kammern die tRNAs sitzen |
+| Kleine Untereinheit | Hellblau mit hellem Kern | Flaches Kissen unter der mRNA |
+| tRNA | Blaue Kontur, graue Sprossen | Kleeblatt mit drei Schleifen, das Anticodon hängt unten |
+| Aminosäuren | Gelb, Flieder, Lachsrot, Hellblau | Ellipse, Sechseck, abgerundetes Rechteck und Kreis an einer grauen Kette |
+| Freisetzungsfaktor | Sand | Protein in Größe einer tRNA an der Position des Stoppcodons |
 
-Buchstaben, Molekülnamen und Führungslinien sind als SVG-Text und -Pfade von den Konturen getrennt. Das Ausschalten der Beschriftungen lässt Farben, Formsignale und Molekülbewegung erhalten. Die Legende dient zur Zuordnung der Basenfarben. Angaben zu Richtung, Leseraster und Reaktionsschritt erscheinen direkt am Modell oder im Begleittext.
+Die Basen greifen nach dem Schlüssel-Schloss-Prinzip ineinander: Rundung in runde Aussparung (A–T, A–U), Spitze in Kerbe (G–C). Buchstaben, Molekülnamen und Führungslinien sind als SVG-Text und -Pfade von den Konturen getrennt. Das Ausschalten der Beschriftungen lässt Farben, Formsignale und Molekülbewegung erhalten. Bereichsnamen stehen in Kapitälchen, die Prozessnamen im Überblick in Rot.
 
-Die Formensprache folgt dem grafischen Briefing für ein ruhiges Schulbuchschema. Die dort aufgeführten Verlagsdateien waren im zugänglichen Arbeitsbestand nicht auffindbar.
+Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Das Ribosom setzt sich an ihr aus seinen Untereinheiten zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied.
+
+Die Formensprache orientiert sich an Schulbuchabbildungen zur Proteinbiosynthese. Alle SVGs sind eigenständig gezeichnet. Verlagsabbildungen bleiben außerhalb der Versionsverwaltung.
