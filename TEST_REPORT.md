@@ -16,6 +16,12 @@ Nachtrag vom 9. Dezember 2026: Der Schritt-Modus ist jetzt Standard. `npm run ch
 
 Nachtrag zur Grafiküberarbeitung vom 9. Dezember 2026: `npm run check`, `npm run build` und alle zehn Tests aus `npm test` bestanden. Der neue Modelltest belegt, dass das RNA-Rückgrat am Ende jeder Einbaubewegung ohne Sprung in den nächsten Zustand übergeht. Alle fünf Browsertests bestanden erneut, der Touch-Test in WebKit wurde übersprungen. Die Szenen wurden zusätzlich an Zwischenständen gerendert und auf Überlagerungen geprüft: Überblick an elf Positionen zwischen 0 und 4, Transkription und Translation an Haltepunkten und mitten in Übergängen.
 
+Nachtrag zu Tempo, Einführung und Paket vom 9. Dezember 2026: `npm run check`, `npm run package` und alle zwölf Tests aus `npm test` bestanden. Neu geprüft werden die längere Schrittdauer im Überblick und die sprungfreie Kamerafahrt der Einführung über alle Ebenen, auch bei reduzierter Bewegung. In Chromium und Playwright-WebKit bestanden sieben Browsertests, darunter die Einführung mit Überspringen, Neustart und ohne Autostart bei reduzierter Bewegung. Der Touch-Test in WebKit wurde übersprungen. Die Einführung erreichte in Chromium 60 Bilder pro Sekunde und in Windows-WebKit etwa 30. Das SCORM-1.2-Paket lief in einer nachgebauten Lernplattform fehlerfrei mit der Statusfolge incomplete → completed.
+
+## Lernplattform
+
+Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.
+
 ## Laufzeitbeobachtungen
 
 | Browserkonfiguration | Ergebnis |
