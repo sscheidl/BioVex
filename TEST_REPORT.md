@@ -12,6 +12,8 @@ Geprüft am 3. Dezember 2026 unter Windows mit Node.js 24 und Playwright 1.58.2.
 
 `npm run check`, `npm run build` und alle acht Tests aus `npm test` bestanden. Die Fälle decken DNA-Komplement, RNA-Synthese, Anticodons, Leseraster, Start und Stopp, Peptidübertragung, Reset und deterministische SVG-Zustände ab.
 
+Nachtrag vom 9. Dezember 2026: Der Schritt-Modus ist jetzt Standard. `npm run check`, `npm run build` und alle neun Tests aus `npm test` bestanden. Der neue Modelltest prüft das Anhalten nach einem Schritt, das Umschalten auf automatisches Abspielen und die reduzierte Bewegung. Der Browsertest „Flüssige Bewegung, Pause und Modulwechsel“ prüft zusätzlich das Anhalten nach einem Schritt, die Leertaste im Schritt-Modus und das automatische Abspielen. In Chromium und Playwright-WebKit bestanden fünf Browsertests, der Touch-Test in WebKit wurde wie unten beschrieben übersprungen.
+
 ## Laufzeitbeobachtungen
 
 | Browserkonfiguration | Ergebnis |

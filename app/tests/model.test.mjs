@@ -78,9 +78,30 @@ test('Vorwärts, Rückwärts, Pause und Neustart auch mitten im Übergang', () =
   assert.equal(player.step, 1);
 });
 
+test('Im Schritt-Modus hält Start nach einem Schritt an', () => {
+  const player = new Player(3);
+  assert.equal(player.auto, false);
+  player.toggle();
+  for (let i = 0; i < 40; i += 1) player.tick(80);
+  assert.equal(player.position, 1);
+  assert.equal(player.active, false);
+  player.toggle();
+  player.tick(285);
+  player.auto = true;
+  for (let i = 0; i < 40; i += 1) player.tick(80);
+  assert.equal(player.step, 3);
+  const reduced = new Player(3, true);
+  reduced.toggle();
+  reduced.tick(80);
+  reduced.tick(2000);
+  assert.equal(reduced.step, 1);
+  assert.equal(reduced.active, false);
+});
+
 test('Automatisches Abspielen hält am Ende und ist reproduzierbar', () => {
   function run(reducedMotion) {
     const player = new Player(2, reducedMotion);
+    player.auto = true;
     player.toggle();
     const positions = Array.from({ length: 30 }, () => { player.tick(80); return player.position; });
     assert.equal(player.step, 2);

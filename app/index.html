@@ -64,7 +64,10 @@
           <button type="button" id="play" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5l11 7-11 7z"/></svg><span id="play-label">Start</span></button>
           <button type="button" id="next" class="quiet" aria-label="Nächster Schritt" title="Nächster Schritt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l8 7-8 7zM18 5v14"/></svg><span>Weiter</span></button>
         </div>
-        <label class="speed" for="speed">Tempo <select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+        <div class="playback">
+          <label class="labels"><input type="checkbox" id="auto"> <span>Automatisch abspielen</span></label>
+          <label class="speed" for="speed">Tempo <select id="speed"><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+        </div>
       </div>
     </section>
     <footer><span>BioVex · v0.1.0</span><span>Ein Lernmodell von TAUREON</span></footer>

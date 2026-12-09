@@ -79,6 +79,15 @@ test('Flüssige Bewegung, Pause und Modulwechsel', async ({ page }) => {
   await page.getByLabel('Tempo').selectOption('2');
   await page.getByRole('button', { name: 'Start', exact: true }).click();
   await expect(page.getByText('Schritt 2 von 20')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.getByText('Schritt 2 von 20')).toBeVisible();
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Schritt 3 von 20')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Automatisch abspielen' }).check();
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect.poll(() => page.locator('#timeline').inputValue().then(Number)).toBeGreaterThanOrEqual(4);
   await page.getByRole('button', { name: 'Überblick', exact: true }).click();
   await expect(page.getByText('Schritt 1 von 5')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();

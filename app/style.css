@@ -94,6 +94,7 @@ button svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke
 .primary { color: #fff; background: var(--green); min-width: 116px; }
 .primary:not(:disabled):hover { background: #1d473d; }
 .primary svg { fill: currentColor; }
+.playback { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; column-gap: 18px; }
 .speed { display: flex; align-items: center; gap: 8px; font-size: .89rem; color: #3d564c; font-weight: 650; white-space: nowrap; }
 .speed select { min-height: 44px; border: 1px solid #d5e0da; border-radius: 8px; background: #fff; color: #28443a; padding: 0 7px; cursor: pointer; }
 footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); padding: 13px 1px; font-size: .8rem; }

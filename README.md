@@ -6,7 +6,7 @@ Eine interaktive Lernsimulation von TAUREON für die 9. Klasse am bayerischen Gy
 
 Auf einem Desktop-Rechner die gebaute Datei `app/dist/index.html` im Browser öffnen. Die HTML-Datei enthält die gesamte Simulation und funktioniert lokal ohne Internet. Für iPads die Datei als `index.html` auf einem statischen Schulserver oder über eine HTML-fähige Lernplattform bereitstellen und in Safari im Querformat öffnen. In der **Großansicht** bleiben Szene und Steuerung sichtbar.
 
-Mit **Start** spielt die Simulation bis zum Ende des Abschnitts. **Pause** hält die Bewegung an. **Weiter** und **Zurück** führen zu einzelnen Haltepunkten. Der Fortschrittsregler springt direkt zu einem Schritt. Leertaste und Pfeiltasten steuern die Animation zusätzlich, wenn kein Bedienelement den Fokus hat.
+Die Simulation startet im Schritt-Modus. **Start** spielt den nächsten Schritt ab und hält am folgenden Haltepunkt an. Mit **Automatisch abspielen** läuft die Simulation bis zum Ende des Abschnitts. **Pause** hält die Bewegung an. **Weiter** und **Zurück** führen zu einzelnen Haltepunkten. Der Fortschrittsregler springt direkt zu einem Schritt. Pfeiltasten und Leertaste steuern die Animation zusätzlich, wenn kein Bedienelement den Fokus hat. Die Leertaste geht im Schritt-Modus einen Schritt weiter und startet oder pausiert beim automatischen Abspielen.
 
 ## Bauen und prüfen
 

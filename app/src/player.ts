@@ -3,6 +3,8 @@ export class Player {
   step = 0;
   target = 0;
   playing = false;
+  /** Im Schritt-Modus (Standard) hält die Wiedergabe nach jedem Schritt an. */
+  auto = false;
   speed = 1;
   private dwell = 0;
   private single = false;
@@ -59,6 +61,6 @@ export class Player {
   private arrive() {
     this.position = this.step = this.target;
     this.single = false;
-    if (this.step === this.last) this.playing = false;
+    if (this.step === this.last || !this.auto) this.playing = false;
   }
 }

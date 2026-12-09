@@ -88,6 +88,9 @@ previous.addEventListener('click', () => { player.previous(); refresh(); });
 element('reset').addEventListener('click', () => { player.reset(); refresh(); });
 timeline.addEventListener('input', () => { player.jump(Number(timeline.value)); refresh(); });
 labels.addEventListener('change', () => { scenePosition = -1; refresh(); });
+const auto = element<HTMLInputElement>('auto');
+player.auto = auto.checked;
+auto.addEventListener('change', () => { player.auto = auto.checked; refresh(); });
 element<HTMLSelectElement>('speed').addEventListener('change', event => { player.speed = Number((event.target as HTMLSelectElement).value); });
 motion.addEventListener('change', () => { player.reducedMotion = motion.matches; refresh(); });
 
@@ -113,7 +116,10 @@ document.addEventListener('keydown', event => {
   if ((event.target as HTMLElement).closest('button, input, select') || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'ArrowLeft') player.previous();
   else if (event.key === 'ArrowRight') player.next();
-  else if (event.code === 'Space') player.toggle();
+  else if (event.code === 'Space') {
+    if (player.auto) player.toggle();
+    else player.next();
+  }
   else return;
   event.preventDefault();
   refresh();

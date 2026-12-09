@@ -11,6 +11,6 @@
 
 Die RNA entsteht aus dem codogenen DNA-Strang. Die Translation leitet Codons, Anticodons und Kette aus dieser RNA ab. Die Schrittlisten benennen fachliche Haltepunkte. Sie geben beispielsweise an, welche tRNA gebunden ist und an welcher tRNA die Kette hängt. Die SVG-Szenen lesen diese Zustände und interpolieren Positionen, Kurven und Sichtbarkeit. Jeder dargestellte Zustand hängt von der Modulposition und der gewählten Beschriftung ab. Auf dem Rückweg erscheint derselbe Zwischenstand.
 
-Bei pausierter Wiedergabe steht auch die Bildposition. Der Fortschrittsregler setzt einen stabilen Haltepunkt direkt. Modulwechsel und Neustart setzen den Zeitgeber zurück. Bei reduzierter Bewegung springt die Darstellung direkt zu den Haltepunkten.
+Standardmäßig hält die Wiedergabe nach jedem Schritt an. Erst mit „Automatisch abspielen“ folgen die Haltepunkte nacheinander bis zum Ende des Abschnitts. Bei pausierter Wiedergabe steht auch die Bildposition. Der Fortschrittsregler setzt einen stabilen Haltepunkt direkt. Modulwechsel und Neustart setzen den Zeitgeber zurück. Bei reduzierter Bewegung springt die Darstellung direkt zu den Haltepunkten.
 
 esbuild bündelt TypeScript als klassisches Skript. Der Build bettet Skript und CSS in eine HTML-Datei ein. Dadurch funktioniert derselbe Ausgabestand lokal über `file:` und auf statischem Hosting. Für eine spätere LMS-Einbettung bleibt die Laufzeit vom Host unabhängig.
