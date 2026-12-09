@@ -12,7 +12,7 @@ const compiled = await build({
 });
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
-  readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene } = data;
+  readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -75,6 +75,18 @@ test('Vorwärts, Rückwärts, Pause und Neustart auch mitten im Übergang', () =
   player.speed = 2;
   player.next();
   player.tick(285);
+  assert.equal(player.step, 1);
+});
+
+test('Ein Überblick-Schritt dauert bei Tempo 1× deutlich länger als ein Detailschritt', () => {
+  assert.ok(modules.overview.duration >= 3000);
+  assert.equal(modules.transcription.duration, 570);
+  const player = new Player(4);
+  player.duration = modules.overview.duration;
+  player.next();
+  player.tick(1000);
+  assert.ok(player.position > 0 && player.position < .5);
+  player.tick(modules.overview.duration);
   assert.equal(player.step, 1);
 });
 

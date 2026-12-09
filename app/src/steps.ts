@@ -71,7 +71,8 @@ export const overviewSteps: readonly Caption[] = [
 ];
 
 export const modules = {
-  overview: { name: 'Überblick', steps: overviewSteps, note: 'Vereinfachtes Modell einer eukaryotischen Zelle.' },
-  transcription: { name: 'Transkription', steps: transcriptionSteps, note: 'Gezeigt wird ein kurzer Ausschnitt. Die RNA-Reifung ist ausgelassen.' },
-  translation: { name: 'Translation', steps: translationSteps, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.' },
+  // Ein Überblick-Schritt zeigt einen ganzen Teilprozess und braucht deshalb deutlich mehr Zeit als ein Detailschritt.
+  overview: { name: 'Überblick', steps: overviewSteps, duration: 4200, note: 'Vereinfachtes Modell einer eukaryotischen Zelle.' },
+  transcription: { name: 'Transkription', steps: transcriptionSteps, duration: 570, note: 'Gezeigt wird ein kurzer Ausschnitt. Die RNA-Reifung ist ausgelassen.' },
+  translation: { name: 'Translation', steps: translationSteps, duration: 570, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.' },
 };

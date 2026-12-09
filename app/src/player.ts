@@ -6,6 +6,8 @@ export class Player {
   /** Im Schritt-Modus (Standard) hält die Wiedergabe nach jedem Schritt an. */
   auto = false;
   speed = 1;
+  /** Dauer eines Übergangs bei Tempo 1× in Millisekunden. */
+  duration = 570;
   private dwell = 0;
   private single = false;
 
@@ -53,7 +55,7 @@ export class Player {
       this.dwell = 0;
     }
     const remaining = this.target - this.position;
-    const amount = milliseconds * this.speed / 570;
+    const amount = milliseconds * this.speed / this.duration;
     if (this.reducedMotion || Math.abs(remaining) <= amount) this.arrive();
     else this.position += Math.sign(remaining) * amount;
   }
