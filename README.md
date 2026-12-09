@@ -21,7 +21,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-Der Build liegt in `app/dist/index.html`. Playwright legt Aufnahmen in `app/screenshots/` ab. Für einen lokalen HTTP-Test den Ordner `app/dist` mit einem statischen Server bereitstellen.
+Der Build liegt in `app/dist/index.html`. `npm run package` erzeugt zusätzlich `app/dist/BioVex-Proteinbiosynthese-<Version>.zip` mit der Offline-HTML, einer Kurzanleitung und einem SCORM-1.2-Paket für Mebis/Moodle. Das SCORM-Paket meldet „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in allen drei Abschnitten der letzte Schritt erreicht wurde. Die Anbindung in `app/scorm/scorm.js` beobachtet nur die Fortschrittsanzeige und lässt die Simulation unverändert. Playwright legt Aufnahmen in `app/screenshots/` ab. Für einen lokalen HTTP-Test den Ordner `app/dist` mit einem statischen Server bereitstellen.
 
 ## Gemeinsames Beispiel
 

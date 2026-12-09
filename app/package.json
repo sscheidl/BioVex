@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
+    "package": "node build.mjs && node package.mjs",
     "check": "tsc",
     "test": "node --test tests/model.test.mjs",
     "test:browser": "playwright test"
