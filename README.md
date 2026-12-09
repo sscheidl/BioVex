@@ -12,7 +12,7 @@ Beim Öffnen läuft einmal eine Einführung von etwa 26 Sekunden. Die Kamera fli
 
 ## Bauen und prüfen
 
-Voraussetzung für die Entwicklung ist Node.js 22 oder neuer. Die Befehle laufen im Unterordner `app`.
+Voraussetzung für die Entwicklung ist Node.js 22.2 oder neuer. Die Befehle laufen im Unterordner `app`.
 
 ```sh
 npm ci

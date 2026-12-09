@@ -2,7 +2,14 @@
 // 1. ein SCORM-1.2-Paket für Lernplattformen wie Mebis/Moodle
 // 2. ein Gesamt-ZIP mit der Offline-HTML, dem SCORM-Paket und einer Kurzanleitung
 import { readFile, writeFile } from 'node:fs/promises';
-import { crc32, deflateRawSync } from 'node:zlib';
+import * as zlib from 'node:zlib';
+
+// zlib.crc32 gibt es erst ab Node.js 22.2.
+if (typeof zlib.crc32 !== 'function') {
+  console.error(`npm run package braucht Node.js 22.2 oder neuer (gefunden: ${process.version}).`);
+  process.exit(1);
+}
+const { crc32, deflateRawSync } = zlib;
 
 const app = new URL('./', import.meta.url);
 const read = file => readFile(new URL(file, app));

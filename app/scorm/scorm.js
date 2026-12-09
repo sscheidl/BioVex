@@ -19,18 +19,31 @@
   if (!api && window.opener) api = findApi(window.opener);
   if (!api || String(api.LMSInitialize('')) !== 'true') return;
 
+  function get(key) { return String(api.LMSGetValue(key) || ''); }
+  function set(key, value) { return String(api.LMSSetValue(key, value)) === 'true'; }
+
   var modules = ['Überblick', 'Transkription', 'Translation'];
   var started = Date.now();
   var finished = false;
+  // Nur ein einfaches Objekt aus früheren Sitzungen übernehmen. Alles andere gilt als leerer Fortschritt.
   var reached = {};
   try {
-    reached = JSON.parse(api.LMSGetValue('cmi.suspend_data') || '{}') || {};
+    var stored = JSON.parse(get('cmi.suspend_data') || '{}');
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+      modules.forEach(function (module) { if (stored[module] === true) reached[module] = true; });
+    }
   } catch (error) {
     reached = {};
   }
-  var status = api.LMSGetValue('cmi.core.lesson_status');
-  if (!status || status === 'not attempted') {
-    api.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+  // Im Wiederholungsmodus und nach einem Abschluss schreibt die Anbindung keinen Status.
+  var review = get('cmi.core.lesson_mode') === 'review';
+  function done() {
+    var status = get('cmi.core.lesson_status');
+    return status === 'completed' || status === 'passed';
+  }
+  var status = get('cmi.core.lesson_status');
+  if (!review && (!status || status === 'not attempted')) {
+    set('cmi.core.lesson_status', 'incomplete');
     api.LMSCommit('');
   }
 
@@ -39,13 +52,17 @@
   function check() {
     var match = /Schritt (\d+) von (\d+)/.exec(progress.textContent || '');
     var name = (moduleName.textContent || '').trim();
-    if (!match || match[1] !== match[2] || reached[name]) return;
+    if (!match || match[1] !== match[2] || modules.indexOf(name) < 0) return;
+    var changed = !reached[name];
     reached[name] = true;
-    api.LMSSetValue('cmi.suspend_data', JSON.stringify(reached));
-    if (modules.every(function (module) { return reached[module]; })) {
-      api.LMSSetValue('cmi.core.lesson_status', 'completed');
+    if (changed && !review) set('cmi.suspend_data', JSON.stringify(reached));
+    // Ein abgelehnter Abschluss wird beim nächsten Erreichen eines Endschritts erneut versucht.
+    var complete = modules.every(function (module) { return reached[module]; });
+    if (complete && !review && !done()) {
+      set('cmi.core.lesson_status', 'completed');
+      changed = true;
     }
-    api.LMSCommit('');
+    if (changed && !review) api.LMSCommit('');
   }
   new MutationObserver(check).observe(progress, { childList: true, characterData: true, subtree: true });
 
@@ -57,9 +74,8 @@
   function finish() {
     if (finished) return;
     finished = true;
-    var done = api.LMSGetValue('cmi.core.lesson_status') === 'completed';
-    api.LMSSetValue('cmi.core.exit', done ? '' : 'suspend');
-    api.LMSSetValue('cmi.core.session_time', timespan(Date.now() - started));
+    if (!review) set('cmi.core.exit', done() ? '' : 'suspend');
+    set('cmi.core.session_time', timespan(Date.now() - started));
     api.LMSCommit('');
     api.LMSFinish('');
   }
