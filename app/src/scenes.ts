@@ -113,10 +113,10 @@ const chainPoint = (s: Translation, i: number): Point => {
 function translateScene(a: Translation, b: Translation, t: number, labels: boolean) {
   const at = (fn: (s: Translation) => number) => mix(fn(a), fn(b), t);
   const x = at(s => codonX(s.cursor));
-  const largeBase = at(s => s.large ? M - 4 : s.released ? 214 : 190);
-  const largeX = x + at(s => !s.large && s.released ? 90 : 0);
+  const largeBase = at(s => s.large ? M - 4 : s.released ? 238 : 190);
+  const largeX = x + at(s => !s.large && s.released ? 100 : 0);
   const largeOpacity = at(s => s.large ? 1 : s.released ? .9 : 0);
-  const smallY = at(s => s.bound ? M + 34 : M + 76);
+  const smallY = at(s => s.bound ? M + 34 : M + 62);
   const releasing = visible(a.stop, b.stop, t);
   const start = visible(a.start, b.start, t);
   const lastCodon = frame.codons.length - 1;
@@ -164,7 +164,7 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
     artwork += text('5′', codonX(0) - 75, M + 6, 'end-label') + text('3′', stopX + 75, M + 6, 'end-label')
       + text('mRNA', stopX + 128, M + 6, 'label')
       + group(leader('Große Untereinheit', largeX - 150, Math.max(26, largeBase - 232), largeX - 150, largeBase - 120), 0, 0, 1, largeOpacity)
-      + text('Kleine Untereinheit', x, smallY + 58, 'label')
+      + text('Kleine Untereinheit', x, smallY + 66, 'label')
       + group(text('Startcodon', codonX(0), M - BASE - 24, 'minor'), 0, 0, 1, start * (1 - at(s => s.large || s.released ? 1 : 0)))
       + group(leader('Freisetzungsfaktor', stopX + 70, 112, stopX + 14, 150), 0, 0, 1, releasing);
     const finishing = visible(a.released, b.released, t);
@@ -297,17 +297,20 @@ function overviewScene(position: number, labels: boolean) {
     + group(trna('GAC', .34, false), 1040 + wiggle(2), 424, 1, .7)
     + group(trna('AAG', .34, false), 668 + wiggle(4), 112, 1, .7);
 
-  // Ribosom: zuerst als Ganzes im Zellplasma, dann zerfällt es und setzt sich an der mRNA neu zusammen.
+  // Ribosom: Seine Untereinheiten liegen zunächst getrennt im Zellplasma und fügen sich erst an der mRNA zusammen.
   const gather = phase(p, 2.3, 2.75);
   const settleLarge = phase(p, 2.5, 2.9);
-  const idle: Point = [952, 150];
+  const idleLarge: Point = [930, 132];
+  const idleSmall: Point = [972, 212];
   const assembled = codonAt(reading);
-  const smallAt = move([idle[0], idle[1] + 6], [assembled[0], TRACK_Y + 34 * OV_SCALE], gather);
-  const largeAt = move([idle[0], idle[1] - 2], [riboX, TRACK_Y - 4], settleLarge);
+  const smallAt = move(idleSmall, [assembled[0], TRACK_Y + 34 * OV_SCALE], gather);
+  const largeAt = move(idleLarge, [riboX, TRACK_Y - 4], settleLarge);
   const smallScale = mix(.32, OV_SCALE, gather);
   const largeScale = mix(.32, OV_SCALE, settleLarge);
-  artwork += group(smallRibosome(), smallAt[0], smallAt[1], smallScale)
-    + group(largeRibosome(), largeAt[0], largeAt[1], largeScale)
+  const turned = (body: string, [x, y]: Point, scale: number, degrees: number) =>
+    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(degrees)}) scale(${n(scale)})">${body}</g>`;
+  artwork += turned(smallRibosome(), smallAt, smallScale, 9 * (1 - gather))
+    + turned(largeRibosome(), largeAt, largeScale, -10 * (1 - settleLarge))
     + drawMrna(placed)
     + group(pore(), 528, 228, .97);
 
@@ -364,7 +367,7 @@ function overviewScene(position: number, labels: boolean) {
         + group(text('mRNA', head[0] - 48, head[1] + 6, 'label'), 0, 0, 1, docked * late);
     }
     if (polymeraseOpacity > .3) artwork += group(text('RNA-Polymerase', placedPolymerase[0], placedPolymerase[1] + 58, 'minor'), 0, 0, 1, (polymeraseOpacity - .3) / .5);
-    const ribosomeLabel: Point = gather < .5 ? [idle[0] + 62, idle[1] + 52] : [smallAt[0] - 90, smallAt[1] + 56];
+    const ribosomeLabel: Point = gather < .5 ? [idleSmall[0], idleSmall[1] + 42] : [smallAt[0] - 90, smallAt[1] + 62];
     artwork += text('Ribosom', ...ribosomeLabel, 'label');
     if (chain.length) artwork += group(text('Polypeptidkette', chain[0][0] - 10, chain[0][1] - 26, 'label'), 0, 0, 1, clamp(chain.length - 1 + partial));
   }

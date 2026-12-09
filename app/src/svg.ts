@@ -130,19 +130,18 @@ export function helix(coding: readonly DnaBase[], width: number, radius: number)
   return ribbons(false) + pairs + ribbons(true);
 }
 
-export const polymerase = () => path('M-108 -1C-112 -41 -74 -79 -35 -77C-12 -94 43 -81 57 -62C87 -63 112 -34 108 -6C122 23 89 58 57 58C35 80 0 75 -22 67C-57 83 -92 57 -92 34C-112 28 -119 14 -108 -1Z',
-  'fill="url(#enzyme)" stroke="#c39258" stroke-width="2"')
-  + stroke('M-93 -19C-80 -49 -55 -63 -31 -61C-13 -76 24 -71 41 -60', '#fff6e8', 4, 'stroke-opacity=".7"');
+/** RNA-Polymerase als glattes, durchscheinendes Oval. Bewusst anders als das gelappte Ribosom. */
+export const polymerase = () => '<ellipse rx="112" ry="88" fill="url(#enzyme)" stroke="#c39258" stroke-width="2"/>'
+  + '<ellipse cx="-14" cy="-10" rx="80" ry="58" fill="none" stroke="#fff7ea" stroke-width="3" stroke-opacity=".55"/>';
 
-/** Große Untereinheit als Kuppel mit drei hellen Kammern. Ursprung: Mitte der Unterkante. */
-export const largeRibosome = () => path('M-230 -4C-238 -126 -148 -215 0 -215C148 -215 238 -126 230 -4C150 6 -150 6 -230 -4Z',
-  'fill="url(#ribo)" stroke="#55799b" stroke-width="2"')
-  + [-165, 0, 165].map(x => {
-    const top = x ? -142 : -192;
-    return `<rect x="${x - 30}" y="${top}" width="60" height="${-16 - top}" rx="30" fill="url(#lobe)" opacity=".4"/>`;
-  }).join('');
-/** Kleine Untereinheit als flaches Kissen. Ursprung: Mitte. */
-export const smallRibosome = () => path('M-200 -20C-202 -34 -160 -32 -110 -28C-40 -23 40 -23 110 -28C160 -32 202 -34 200 -20C204 12 184 32 146 30C96 27 48 16 0 16C-48 16 -96 27 -146 30C-184 32 -204 12 -200 -20Z',
+const dome = 'M-230 -4C-246 -112 -194 -238 0 -238C194 -238 246 -112 230 -4C150 6 -150 6 -230 -4Z';
+/** Große Untereinheit als Glocke mit drei fächerförmig geneigten Kammern. Ursprung: Mitte der Unterkante. */
+export const largeRibosome = () => `<clipPath id="dome"><path d="${dome}"/></clipPath>`
+  + path(dome, 'fill="url(#ribo)" stroke="#55799b" stroke-width="2"')
+  + `<g clip-path="url(#dome)">${[[-165, -24, 168], [0, 0, 214], [165, 24, 168]].map(([x, tilt, height]) =>
+    `<rect x="${x - 36}" y="${-12 - height}" width="72" height="${height}" rx="36" fill="url(#lobe)" opacity=".34" transform="rotate(${tilt} ${x} -12)"/>`).join('')}</g>`;
+/** Kleine Untereinheit als kräftiges Kissen mit eingezogener Unterseite. Ursprung: Mitte. */
+export const smallRibosome = () => path('M-200 -22C-204 -38 -160 -36 -110 -32C-40 -27 40 -27 110 -32C160 -36 204 -38 200 -22C206 22 186 46 146 44C96 41 48 28 0 28C-48 28 -96 41 -146 44C-186 46 -206 22 -200 -22Z',
   'fill="url(#small)" stroke="#6aa6cc" stroke-width="2"');
 
 const spokes = (cx: number, cy: number, r: number, count: number) => Array.from({ length: count }, (_, k) => {

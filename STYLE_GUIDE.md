@@ -12,15 +12,15 @@ Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten
 | DNA-Rückgrat | Lavendel und Hellblau mit grauer Kontur | Verdrilltes Band; im Detail zwei gegenläufige Bänder |
 | RNA-Rückgrat | Violett | Einzelnes Band, die Basen stehen senkrecht darauf |
 | Freies Nukleotid | Orange und Violett | Phosphatkreis und Ribose-Fünfeck an der Base |
-| RNA-Polymerase | Sand, durchscheinend | Unregelmäßige Hülle um die lokale Öffnung |
-| Große Untereinheit | Blau mit hellen Kammern | Kuppel, in deren Kammern die tRNAs sitzen |
-| Kleine Untereinheit | Hellblau mit hellem Kern | Flaches Kissen unter der mRNA |
+| RNA-Polymerase | Sand, durchscheinend | Glattes Oval um die lokale Öffnung, bewusst ohne Lappen |
+| Große Untereinheit | Blau mit hellen Kammern | Glocke mit drei fächerförmig geneigten Kammern, in denen die tRNAs sitzen |
+| Kleine Untereinheit | Hellblau mit hellem Kern | Kräftiges Kissen mit eingezogener Unterseite unter der mRNA |
 | tRNA | Blaue Kontur, graue Sprossen | Kleeblatt mit drei Schleifen, das Anticodon hängt unten |
 | Aminosäuren | Gelb, Flieder, Lachsrot, Hellblau | Ellipse, Sechseck, abgerundetes Rechteck und Kreis an einer grauen Kette |
 | Freisetzungsfaktor | Sand | Protein in Größe einer tRNA an der Position des Stoppcodons |
 
 Die Basen greifen nach dem Schlüssel-Schloss-Prinzip ineinander: Rundung in runde Aussparung (A–T, A–U), Spitze in Kerbe (G–C). Buchstaben, Molekülnamen und Führungslinien sind als SVG-Text und -Pfade von den Konturen getrennt. Das Ausschalten der Beschriftungen lässt Farben, Formsignale und Molekülbewegung erhalten. Bereichsnamen stehen in Kapitälchen, die Prozessnamen im Überblick in Rot.
 
-Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Das Ribosom setzt sich an ihr aus seinen Untereinheiten zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied.
+Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Die Untereinheiten des Ribosoms liegen zunächst getrennt im Zellplasma und fügen sich an der mRNA zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied.
 
 Die Formensprache orientiert sich an Schulbuchabbildungen zur Proteinbiosynthese. Alle SVGs sind eigenständig gezeichnet. Verlagsabbildungen bleiben außerhalb der Versionsverwaltung.
