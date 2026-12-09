@@ -130,9 +130,26 @@ export function helix(coding: readonly DnaBase[], width: number, radius: number)
   return ribbons(false) + pairs + ribbons(true);
 }
 
-/** RNA-Polymerase als glattes, durchscheinendes Oval. Bewusst anders als das gelappte Ribosom. */
-export const polymerase = () => '<ellipse rx="112" ry="88" fill="url(#enzyme)" stroke="#c39258" stroke-width="2"/>'
-  + '<ellipse cx="-14" cy="-10" rx="80" ry="58" fill="none" stroke="#fff7ea" stroke-width="3" stroke-opacity=".55"/>';
+/** Geschlossene, weich gewellte Kontur um eine Ellipse (Catmull-Rom als kubische Bézierkurven). */
+function blob(rx: number, ry: number, wave: (angle: number) => number, count = 36) {
+  const points = Array.from({ length: count }, (_, k): Point => {
+    const angle = 2 * Math.PI * k / count;
+    const r = wave(angle);
+    return [rx * r * Math.cos(angle), ry * r * Math.sin(angle)];
+  });
+  const at = (k: number) => points[(k + count) % count];
+  let d = `M${n(points[0][0])} ${n(points[0][1])}`;
+  for (let k = 0; k < count; k += 1) {
+    const [p0, p1, p2, p3] = [at(k - 1), at(k), at(k + 1), at(k + 2)];
+    d += `C${n(p1[0] + (p2[0] - p0[0]) / 6)} ${n(p1[1] + (p2[1] - p0[1]) / 6)} ${n(p2[0] - (p3[0] - p1[0]) / 6)} ${n(p2[1] - (p3[1] - p1[1]) / 6)} ${n(p2[0])} ${n(p2[1])}`;
+  }
+  return d + 'Z';
+}
+const polymeraseOutline = blob(112, 88, a => 1 + .075 * Math.sin(5 * a + .6) + .045 * Math.sin(9 * a + 1.9) + .03 * Math.cos(3 * a));
+/** RNA-Polymerase als durchscheinendes, globuläres Protein aus mehreren Domänen. Sandfarben, damit sie sich vom blauen Ribosom abhebt. */
+export const polymerase = () => path(polymeraseOutline, 'fill="url(#enzyme)" fill-opacity=".82" stroke="#c39258" stroke-width="2"')
+  + stroke('M-62 -70C-40 -40 -44 -8 -70 14M30 -78C18 -46 36 -20 70 -16M-20 72C-6 44 22 40 44 62', '#c39258', 1.6, 'stroke-opacity=".45"')
+  + stroke('M-84 -26C-74 -52 -48 -68 -18 -70', '#fff7ea', 4, 'stroke-opacity=".6"');
 
 const dome = 'M-230 -4C-246 -112 -194 -238 0 -238C194 -238 246 -112 230 -4C150 6 -150 6 -230 -4Z';
 /** Große Untereinheit als Glocke mit drei fächerförmig geneigten Kammern. Ursprung: Mitte der Unterkante. */

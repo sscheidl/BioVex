@@ -12,7 +12,7 @@ Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten
 | DNA-Rückgrat | Lavendel und Hellblau mit grauer Kontur | Verdrilltes Band; im Detail zwei gegenläufige Bänder |
 | RNA-Rückgrat | Violett | Einzelnes Band, die Basen stehen senkrecht darauf |
 | Freies Nukleotid | Orange und Violett | Phosphatkreis und Ribose-Fünfeck an der Base |
-| RNA-Polymerase | Sand, durchscheinend | Glattes Oval um die lokale Öffnung, bewusst ohne Lappen |
+| RNA-Polymerase | Sand, durchscheinend | Globuläres Protein mit welliger Kontur und angedeuteten Domänen um die lokale Öffnung |
 | Große Untereinheit | Blau mit hellen Kammern | Glocke mit drei fächerförmig geneigten Kammern, in denen die tRNAs sitzen |
 | Kleine Untereinheit | Hellblau mit hellem Kern | Kräftiges Kissen mit eingezogener Unterseite unter der mRNA |
 | tRNA | Blaue Kontur, graue Sprossen | Kleeblatt mit drei Schleifen, das Anticodon hängt unten |
