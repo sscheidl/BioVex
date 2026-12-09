@@ -33,6 +33,10 @@
           <h2 id="module-name">Überblick</h2>
           <div class="scene-options">
             <label class="labels"><input type="checkbox" id="labels" checked> <span>Beschriftungen</span></label>
+            <button type="button" id="intro-replay" class="quiet" aria-label="Reise in die Zelle abspielen" title="Reise in die Zelle abspielen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20M8.5 8v5l4-2.5z"/></svg>
+              <span>Reise in die Zelle</span>
+            </button>
             <button type="button" id="fullscreen" class="quiet" aria-label="Großansicht öffnen" title="Großansicht öffnen">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg>
               <span>Großansicht</span>
@@ -40,6 +44,7 @@
           </div>
         </div>
         <div class="viewport">
+          <button type="button" id="skip-intro" class="skip" hidden>Einführung überspringen</button>
           <svg id="scene" viewBox="0 0 1120 430" role="img" aria-labelledby="module-name step-title" focusable="false"></svg>
         </div>
         <div class="legend" id="legend" aria-label="Farben der Basen" hidden>

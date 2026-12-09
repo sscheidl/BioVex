@@ -23,4 +23,6 @@ Die Basen greifen nach dem Schlüssel-Schloss-Prinzip ineinander: Rundung in run
 
 Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Die Untereinheiten des Ribosoms liegen zunächst getrennt im Zellplasma und fügen sich an der mRNA zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied.
 
+Die Einführung zeigt die Mundschleimhaut als mehrschichtiges Gewebe: unten hohe Basalzellen, nach oben flachere Zellen in Rosa mit violetten Kernen. Darauf folgen die einzelne Zelle mit Zellplasma und Zellkern, der Zellkern mit Kernhülle, Kernporen, rauem ER mit Ribosomen und einem Golgi-Apparat und schließlich eine Kernpore in Aufsicht mit achtzähliger Symmetrie. Das Kernplasma nutzt dieselben Farben wie der Zellkern im Überblick. Untertitel stehen links unten in Rot mit hellem Rand.
+
 Die Formensprache orientiert sich an Schulbuchabbildungen zur Proteinbiosynthese. Alle SVGs sind eigenständig gezeichnet. Verlagsabbildungen bleiben außerhalb der Versionsverwaltung.

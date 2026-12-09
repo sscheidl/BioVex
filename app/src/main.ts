@@ -1,3 +1,4 @@
+import { INTRO_LENGTH, introFrame, introMarkup } from './intro';
 import { Player } from './player';
 import { renderScene } from './scenes';
 import { modules, type Module } from './steps';
@@ -22,9 +23,67 @@ let description = -1;
 let requested = 0;
 let previousTime = 0;
 
+// Einführung: Kamerafahrt in eine Zelle der Mundschleimhaut. Sie läuft einmal beim Laden und auf Wunsch erneut.
+const skip = element<HTMLButtonElement>('skip-intro');
+let intro: { time: number; last: number; frame: number; levels: SVGGElement[]; captions: SVGGElement[]; labels: SVGGElement[]; surface: SVGGElement | null; root: SVGGElement } | null = null;
+
+function startIntro() {
+  if (current !== 'overview') select('overview');
+  player.reset();
+  scene.innerHTML = renderScene('overview', 0, labels.checked) + introMarkup();
+  const root = scene.querySelector<SVGGElement>('#intro')!;
+  intro = {
+    time: 0, last: 0, frame: 0, root,
+    levels: Array.from(root.querySelectorAll<SVGGElement>('[data-level]')),
+    captions: Array.from(root.querySelectorAll<SVGGElement>('[data-caption]')),
+    labels: Array.from(root.querySelectorAll<SVGGElement>('[data-labels]')),
+    surface: root.querySelector<SVGGElement>('[data-surface]'),
+  };
+  skip.hidden = false;
+  drawIntro();
+  intro.frame = requestAnimationFrame(stepIntro);
+  refresh();
+}
+
+function drawIntro() {
+  if (!intro) return;
+  const frame = introFrame(intro.time, player.reducedMotion);
+  frame.layers.forEach((layer, k) => {
+    const group = intro!.levels[k];
+    if (!layer) { group.style.display = 'none'; return; }
+    group.style.display = '';
+    group.setAttribute('transform', `matrix(${layer.scale} 0 0 ${layer.scale} ${layer.x} ${layer.y})`);
+    group.setAttribute('opacity', String(layer.opacity));
+  });
+  if (intro.surface) intro.surface.style.display = frame.surface ? '' : 'none';
+  intro.captions.forEach((caption, k) => caption.setAttribute('opacity', String(frame.captions[k])));
+  intro.labels.forEach(group => group.setAttribute('opacity', String(frame.labels[Number(group.dataset.labels)])));
+  intro.root.setAttribute('opacity', String(frame.opacity));
+  scene.classList.toggle('hide-intro-labels', !labels.checked);
+}
+
+function stepIntro(now: number) {
+  if (!intro) return;
+  intro.time += (intro.last ? Math.min(42, now - intro.last) : 0) / 1000 * player.speed;
+  intro.last = now;
+  if (intro.time >= INTRO_LENGTH) { finishIntro(); return; }
+  drawIntro();
+  intro.frame = requestAnimationFrame(stepIntro);
+}
+
+/** Beendet die Einführung, etwa wenn die Lehrkraft eine Steuerung benutzt. */
+function finishIntro() {
+  if (!intro) return;
+  cancelAnimationFrame(intro.frame);
+  intro = null;
+  skip.hidden = true;
+  scenePosition = -1;
+  refresh();
+}
+
 function paint() {
   const position = player.position;
-  if (position !== scenePosition) {
+  if (!intro && position !== scenePosition) {
     const floor = Math.floor(position);
     const part = position - floor;
     scene.innerHTML = renderScene(current, floor + part * part * (3 - 2 * part), labels.checked);
@@ -82,14 +141,17 @@ function select(module: Module) {
   refresh();
 }
 for (const tab of tabs) tab.addEventListener('click', () => {
+  finishIntro();
   if (current !== tab.dataset.module) select(tab.dataset.module as Module);
 });
-play.addEventListener('click', () => { player.toggle(); refresh(); });
-next.addEventListener('click', () => { player.next(); refresh(); });
-previous.addEventListener('click', () => { player.previous(); refresh(); });
-element('reset').addEventListener('click', () => { player.reset(); refresh(); });
-timeline.addEventListener('input', () => { player.jump(Number(timeline.value)); refresh(); });
-labels.addEventListener('change', () => { scenePosition = -1; refresh(); });
+play.addEventListener('click', () => { finishIntro(); player.toggle(); refresh(); });
+next.addEventListener('click', () => { finishIntro(); player.next(); refresh(); });
+previous.addEventListener('click', () => { finishIntro(); player.previous(); refresh(); });
+element('reset').addEventListener('click', () => { finishIntro(); player.reset(); refresh(); });
+timeline.addEventListener('input', () => { finishIntro(); player.jump(Number(timeline.value)); refresh(); });
+labels.addEventListener('change', () => { scenePosition = -1; drawIntro(); refresh(); });
+skip.addEventListener('click', finishIntro);
+element('intro-replay').addEventListener('click', startIntro);
 const auto = element<HTMLInputElement>('auto');
 player.auto = auto.checked;
 auto.addEventListener('change', () => { player.auto = auto.checked; refresh(); });
@@ -116,6 +178,11 @@ document.addEventListener('fullscreenchange', () => setExpanded(Boolean(document
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && document.body.classList.contains('expanded') && !document.fullscreenElement) setExpanded(false);
   if ((event.target as HTMLElement).closest('button, input, select') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (intro && ['Escape', 'Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
+    finishIntro();
+    event.preventDefault();
+    return;
+  }
   if (event.key === 'ArrowLeft') player.previous();
   else if (event.key === 'ArrowRight') player.next();
   else if (event.code === 'Space') {
@@ -127,3 +194,5 @@ document.addEventListener('keydown', event => {
   refresh();
 });
 select(current);
+// Bei reduzierter Bewegung startet die Einführung nicht von selbst.
+if (!motion.matches) startIntro();

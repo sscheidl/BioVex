@@ -13,6 +13,7 @@ test('Offline-Unterrichtsablauf, Touch-Layout und Screenshots', async ({ page },
   page.on('request', request => { if (/^https?:/.test(request.url())) network.push(request.url()); });
   await page.goto(build);
   await expect(page.getByRole('heading', { name: 'Die DNA bleibt im Zellkern' })).toBeVisible();
+  await page.getByRole('button', { name: 'Einführung überspringen' }).click();
   await expect(page.locator(scene).getByText('Kernpore')).toBeVisible();
   const fits = () => page.evaluate(() => {
     const controls = document.querySelector('.controls').getBoundingClientRect();
@@ -63,6 +64,35 @@ test('Offline-Unterrichtsablauf, Touch-Layout und Screenshots', async ({ page },
   await expect(page.locator('body')).not.toHaveClass('expanded');
   expect(errors).toEqual([]);
   expect(network).toEqual([]);
+});
+
+test('Einführung: Reise in eine Zelle der Mundschleimhaut', async ({ page, browser }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto(build);
+  const skip = page.getByRole('button', { name: 'Einführung überspringen' });
+  const level = page.locator('#intro [data-level="0"]');
+  await expect(skip).toBeVisible();
+  await expect(page.locator('#intro [data-caption="0"]')).toHaveAttribute('opacity', '1');
+  await expect.poll(() => level.getAttribute('transform'), { timeout: 8000 }).not.toBe('matrix(1 0 0 1 0 0)');
+  await skip.click();
+  await expect(skip).toBeHidden();
+  await expect(page.locator('#intro')).toHaveCount(0);
+  await expect(page.locator(scene).getByText('Kernpore')).toBeVisible();
+  await page.getByRole('button', { name: 'Transkription', exact: true }).click();
+  await page.getByRole('button', { name: 'Reise in die Zelle abspielen' }).click();
+  await expect(skip).toBeVisible();
+  await expect(page.getByText('Schritt 1 von 5')).toBeVisible();
+  await page.getByRole('button', { name: 'Nächster Schritt' }).click();
+  await expect(page.locator('#intro')).toHaveCount(0);
+  await expect(page.getByText('Schritt 2 von 5')).toBeVisible();
+  expect(errors).toEqual([]);
+  // Bei reduzierter Bewegung startet die Einführung nicht von selbst.
+  const reduced = await browser.newPage({ reducedMotion: 'reduce' });
+  await reduced.goto(build);
+  await expect(reduced.getByRole('heading', { name: 'Die DNA bleibt im Zellkern' })).toBeVisible();
+  await expect(reduced.getByRole('button', { name: 'Einführung überspringen' })).toBeHidden();
+  await reduced.close();
 });
 
 test('Flüssige Bewegung, Pause und Modulwechsel', async ({ page }) => {

@@ -5,14 +5,15 @@ import { build } from 'esbuild';
 
 const compiled = await build({
   stdin: {
-    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes';",
+    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro';",
     resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
   },
   bundle: true, format: 'esm', write: false,
 });
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
-  readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules } = data;
+  readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules,
+  INTRO_LENGTH, STOPS, introFrame, introMarkup } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -88,6 +89,46 @@ test('Ein Überblick-Schritt dauert bei Tempo 1× deutlich länger als ein Detai
   assert.ok(player.position > 0 && player.position < .5);
   player.tick(modules.overview.duration);
   assert.equal(player.step, 1);
+});
+
+test('Die Einführung fliegt ohne Sprung durch alle Ebenen und endet im Überblick', () => {
+  assert.ok(INTRO_LENGTH > 15 && INTRO_LENGTH < 35);
+  // Eine Ebene, die in zwei aufeinanderfolgenden Bildern sichtbar ist, darf sich nur wenig bewegen.
+  let previous = introFrame(0);
+  for (let time = 1 / 60; time <= INTRO_LENGTH; time += 1 / 60) {
+    const frame = introFrame(time);
+    frame.layers.forEach((layer, k) => {
+      const before = previous.layers[k];
+      if (!layer || !before) return;
+      assert.ok(Math.abs(Math.log(layer.scale / before.scale)) < .06, `Zoomsprung bei ${time.toFixed(2)} s`);
+      const center = [(560 - layer.x) / layer.scale, (215 - layer.y) / layer.scale];
+      const moved = Math.hypot(center[0] * before.scale + before.x - 560, center[1] * before.scale + before.y - 215);
+      assert.ok(moved < 24, `Kamerasprung von ${moved.toFixed(1)} px bei ${time.toFixed(2)} s`);
+    });
+    previous = frame;
+  }
+  const start = introFrame(0);
+  assert.deepEqual(start.layers[0], { scale: 1, x: 0, y: 0, opacity: 1 });
+  assert.equal(start.captions[0], 1);
+  // Am Ende liegt das Kernplasma deckungsgleich über dem Überblick und blendet aus.
+  const end = introFrame(INTRO_LENGTH);
+  assert.ok(Math.abs(end.layers[3].scale - 22) < 1e-9 && end.surface === false && end.opacity === 0);
+  assert.ok(Math.abs(end.layers[3].x + 21 * 560) < 1e-6);
+  // Bei reduzierter Bewegung steht die Kamera nur an den Stationen.
+  const stations = new Set();
+  for (let time = 0; time < INTRO_LENGTH; time += .25) {
+    const shown = introFrame(time, true).layers.map((layer, k) => [layer, k]).filter(([layer]) => layer);
+    const [front, level] = shown[shown.length - 1];
+    const station = level === 3 && Math.abs(front.scale - 22) < 1e-9 ? 4 : level;
+    assert.ok(front.opacity === 1 && (Math.abs(front.scale - 1) < 1e-9 || station === 4), `Zwischenbild bei ${time} s`);
+    stations.add(station);
+  }
+  assert.deepEqual([...stations], [0, 1, 2, 3, 4]);
+  assert.equal(STOPS.length, 5);
+  const markup = introMarkup();
+  assert.doesNotMatch(markup, /https?:/);
+  assert.match(markup, /Mundschleimhaut/);
+  assert.match(markup, /Kernpore/);
 });
 
 test('Im Schritt-Modus hält Start nach einem Schritt an', () => {

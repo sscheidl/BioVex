@@ -8,6 +8,8 @@ Auf einem Desktop-Rechner die gebaute Datei `app/dist/index.html` im Browser öf
 
 Die Simulation startet im Schritt-Modus. **Start** spielt den nächsten Schritt ab und hält am folgenden Haltepunkt an. Mit **Automatisch abspielen** läuft die Simulation bis zum Ende des Abschnitts. **Pause** hält die Bewegung an. **Weiter** und **Zurück** führen zu einzelnen Haltepunkten. Der Fortschrittsregler springt direkt zu einem Schritt. Pfeiltasten und Leertaste steuern die Animation zusätzlich, wenn kein Bedienelement den Fokus hat. Die Leertaste geht im Schritt-Modus einen Schritt weiter und startet oder pausiert beim automatischen Abspielen.
 
+Beim Öffnen läuft einmal eine Einführung von etwa 26 Sekunden. Die Kamera fliegt von der Mundschleimhaut in eine ihrer Zellen, auf den Zellkern, in eine Kernpore und durch sie hindurch ins Kernplasma. Dort geht die Einführung in den Überblick über. **Einführung überspringen**, jede Steuerung sowie Esc, Eingabe, Leertaste und die Pfeiltasten beenden sie sofort. **Reise in die Zelle** spielt sie erneut ab. Bei reduzierter Bewegung startet sie nicht von selbst und springt beim erneuten Abspielen von Station zu Station.
+
 ## Bauen und prüfen
 
 Voraussetzung für die Entwicklung ist Node.js 22 oder neuer. Die Befehle laufen im Unterordner `app`.

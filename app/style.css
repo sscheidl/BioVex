@@ -57,7 +57,10 @@ h1 { font-size: clamp(1.7rem, 3.3vw, 2.85rem); font-weight: 730; line-height: 1.
 .scene-options button { font-size: .88rem; }
 .labels { display: flex; align-items: center; gap: 7px; color: #3e554b; cursor: pointer; min-height: 44px; font-size: .88rem; }
 .labels input { margin: 0; accent-color: var(--green); width: 18px; height: 18px; }
-.viewport { background: #fbfcfd; border: 1px solid #e6eceb; border-radius: 12px; overflow: hidden; }
+.viewport { position: relative; background: #fbfcfd; border: 1px solid #e6eceb; border-radius: 12px; overflow: hidden; }
+.skip { position: absolute; top: 10px; right: 10px; z-index: 1; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .7); background: rgba(35, 35, 35, .62); color: #fff; font: inherit; font-size: .9rem; cursor: pointer; }
+.skip:hover { background: rgba(35, 35, 35, .78); }
+.skip[hidden] { display: none; }
 #scene { width: 100%; height: auto; display: block; font-family: "Gill Sans MT", "Gill Sans", Calibri, system-ui, sans-serif; }
 #scene text { fill: #232323; }
 #scene .zone { font-weight: 700; font-size: 17px; letter-spacing: 3px; }
@@ -69,6 +72,10 @@ h1 { font-size: clamp(1.7rem, 3.3vw, 2.85rem); font-weight: 730; line-height: 1.
 #scene .end-label { font-size: 18px; font-weight: 700; fill: #3d2c78; }
 #scene .base-letter { font-size: 12px; font-weight: 700; }
 #scene .acid-letter { font-size: 13px; font-weight: 700; }
+#scene .intro-title { fill: #c8202c; font-weight: 700; font-size: 28px; }
+#scene .intro-detail { fill: #232323; font-weight: 600; font-size: 17px; }
+#scene .intro-title, #scene .intro-detail, #scene .intro-labels text { paint-order: stroke; stroke: rgba(255, 255, 255, .88); stroke-width: 5px; stroke-linejoin: round; }
+#scene.hide-intro-labels .intro-labels { display: none; }
 .legend { color: var(--muted); min-height: 35px; display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 5px 0 3px; font-size: .8rem; }
 .legend span { display: inline-flex; gap: 5px; align-items: center; }
 .legend b { border-radius: 5px; display: inline-grid; place-items: center; width: 21px; height: 20px; color: #28363d; font-weight: 750; line-height: 1; }
