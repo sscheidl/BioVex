@@ -2,31 +2,33 @@ import { aminoName, anticodon3to5, frame, template, transcript } from './biology
 
 export type Module = 'overview' | 'transcription' | 'translation';
 type Caption = { title: string; detail: string };
-export type Transcription = Caption & { open: number; enzyme: number; attached: boolean; made: number; incoming: boolean; released: boolean };
+export type Transcription = Caption & { twist: number; open: number; enzyme: number; attached: boolean; made: number; incoming: boolean; released: boolean };
 export type Translation = Caption & { cursor: number; bound: boolean; start: boolean; large: boolean; donor: number; acceptor: number; exiting: number; length: number; anchor: number; stop: boolean; released: boolean };
 
+// `twist` 1 zeigt die DNA als Doppelhelix, 0 als Strickleiter. Nur der erste Übergang entwindet die Helix.
 const dna: Transcription = {
-  title: 'Die DNA liegt als Doppelstrang vor', detail: 'Ein kurzer DNA-Abschnitt enthält die Bauinformation. Die beiden komplementären Stränge verlaufen gegenläufig.',
-  open: -1, enzyme: 0, attached: false, made: 0, incoming: false, released: false,
+  title: 'Die Doppelhelix wird zur Strickleiter entwunden', detail: 'Bevor die DNA abgelesen werden kann, muss die Doppelhelix geöffnet werden. Das Modell zeigt die DNA deshalb ab hier vereinfacht als Strickleiter. In der Zelle entwindet die RNA-Polymerase nur den Abschnitt, den sie gerade abliest.',
+  twist: 0, open: -1, enzyme: 0, attached: false, made: 0, incoming: false, released: false,
 };
 const attached = { ...dna, attached: true };
 const transcription: Transcription[] = [
+  { ...dna, twist: 1, title: 'Die DNA liegt als Doppelhelix vor', detail: 'Ein kurzer DNA-Abschnitt enthält die Bauinformation. Seine beiden komplementären Stränge verlaufen gegenläufig und sind schraubenförmig umeinander gewunden.' },
   dna,
   { ...attached, title: 'RNA-Polymerase lagert sich an', detail: 'Im Zellkern bindet die RNA-Polymerase an die DNA.' },
   { ...attached, open: 0, title: 'Die DNA öffnet sich lokal', detail: 'Eine kleine Öffnung legt den codogenen Strang als Vorlage frei. Der übrige Doppelstrang bleibt gepaart.' },
-  { ...attached, open: 0, incoming: true, title: 'Ein passendes RNA-Nukleotid lagert sich an', detail: `An ${template[0]} der DNA-Vorlage passt ${transcript[0]} der RNA. Trägt die Vorlage ein A, baut die RNA-Polymerase Uracil statt Thymin ein.` },
+  { ...attached, open: 0, incoming: true, title: 'Ein passendes RNA-Nukleotid lagert sich an', detail: `An ${template[0]} der DNA-Vorlage passt ${transcript[0]} der mRNA. Trägt die Vorlage ein A, baut die RNA-Polymerase Uracil statt Thymin ein.` },
 ];
 for (let i = 0; i < transcript.length; i += 1) {
   transcription.push({
     ...attached, open: i, enzyme: i, made: i + 1,
-    title: `Die RNA wächst · ${i + 1} von ${transcript.length} Basen`,
-    detail: i === 0 ? 'Das erste Nukleotid bildet das 5′-Ende der RNA. Weitere Nukleotide werden am 3′-Ende verknüpft.'
-      : `${transcript[i]} ergänzt ${template[i]} der Vorlage. Die Polymerase liest die DNA von 3′ nach 5′ und verlängert die RNA von 5′ nach 3′. Hinter ihr schließt sich die DNA.`,
+    title: `Die mRNA wächst · ${i + 1} von ${transcript.length} Basen`,
+    detail: i === 0 ? 'Das erste Nukleotid bildet das 5′-Ende der mRNA. Weitere Nukleotide werden am 3′-Ende verknüpft.'
+      : `${transcript[i]} ergänzt ${template[i]} der Vorlage. Die Polymerase liest die DNA von 3′ nach 5′ und verlängert die mRNA von 5′ nach 3′. Hinter ihr schließt sich die DNA.`,
   });
 }
 transcription.push({
   ...dna, made: transcript.length, enzyme: transcript.length - 1, released: true,
-  title: 'Die RNA wird freigesetzt', detail: 'Die DNA-Stränge paaren sich wieder. Die Freisetzung ist am Ende des Ausschnitts schematisch dargestellt. Nach der Reifung kann die mRNA durch eine Kernpore ins Zellplasma gelangen.',
+  title: 'Die mRNA wird freigesetzt', detail: 'Die DNA-Stränge paaren sich wieder. Die Freisetzung ist am Ende des Ausschnitts schematisch dargestellt. Nach der Reifung kann die mRNA durch eine Kernpore ins Zellplasma gelangen.',
 });
 export const transcriptionSteps: readonly Transcription[] = transcription;
 
@@ -61,6 +63,8 @@ translation.push(
   { ...stop, bound: false, large: false, stop: false, released: true, anchor: -1, donor: -1, title: 'Die Ribosomenuntereinheiten trennen sich', detail: 'Die mRNA und die beiden Untereinheiten können erneut für eine Translation genutzt werden.' },
 );
 export const translationSteps: readonly Translation[] = translation;
+/** Der Übergang zu einer neuen Peptidbindung läuft langsamer, damit das Aufleuchten der Bindung sichtbar wird. */
+const translationPace = translation.slice(1).map((s, i) => s.length > translation[i].length && s.anchor === s.acceptor ? 2.2 : 1);
 
 export const overviewSteps: readonly Caption[] = [
   { title: 'Die DNA bleibt im Zellkern', detail: 'Ein Ausschnitt der DNA liefert die Bauinformation für eine Kette aus Aminosäuren.' },
@@ -72,7 +76,8 @@ export const overviewSteps: readonly Caption[] = [
 
 export const modules = {
   // Ein Überblick-Schritt zeigt einen ganzen Teilprozess und braucht deshalb deutlich mehr Zeit als ein Detailschritt.
-  overview: { name: 'Überblick', steps: overviewSteps, duration: 4200, note: 'Vereinfachtes Modell einer eukaryotischen Zelle.' },
-  transcription: { name: 'Transkription', steps: transcriptionSteps, duration: 570, note: 'Gezeigt wird ein kurzer Ausschnitt. Die RNA-Reifung ist ausgelassen.' },
-  translation: { name: 'Translation', steps: translationSteps, duration: 570, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.' },
+  overview: { name: 'Überblick', steps: overviewSteps, duration: 4200, pace: [] as number[], note: 'Vereinfachtes Modell einer eukaryotischen Zelle.' },
+  // Das Entwinden der Doppelhelix braucht Zeit, damit die Drehung im Unterricht sichtbar bleibt.
+  transcription: { name: 'Transkription', steps: transcriptionSteps, duration: 570, pace: [6], note: 'Gezeigt wird ein kurzer Ausschnitt. Die RNA-Reifung ist ausgelassen.' },
+  translation: { name: 'Translation', steps: translationSteps, duration: 570, pace: translationPace, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.' },
 };

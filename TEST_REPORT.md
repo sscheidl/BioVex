@@ -18,6 +18,8 @@ Nachtrag zur Grafiküberarbeitung vom 9. Dezember 2026: `npm run check`, `npm ru
 
 Nachtrag zu Tempo, Einführung und Paket vom 9. Dezember 2026: `npm run check`, `npm run package` und alle zwölf Tests aus `npm test` bestanden. Neu geprüft werden die längere Schrittdauer im Überblick und die sprungfreie Kamerafahrt der Einführung über alle Ebenen, auch bei reduzierter Bewegung. In Chromium und Playwright-WebKit bestanden sieben Browsertests, darunter die Einführung mit Überspringen, Neustart und ohne Autostart bei reduzierter Bewegung. Der Touch-Test in WebKit wurde übersprungen. Die Einführung erreichte in Chromium 60 Bilder pro Sekunde und in Windows-WebKit etwa 30. Das SCORM-1.2-Paket lief in einer nachgebauten Lernplattform fehlerfrei mit der Statusfolge incomplete → completed.
 
+Nachtrag zu v0.1.1 vom 11. Dezember 2026, geprüft unter Linux mit Node.js 22 und Chromium (Playwright-Browser der Prüfumgebung): `npm run check`, `npm run package` und alle 16 Tests aus `npm test` bestanden. Neu geprüft werden die Doppelhelix am Beginn der Transkription und ihr Übergang zur Strickleiter, die Beschriftung „mRNA“, verlangsamte Übergänge im Player und das Aufleuchten jeder neuen Peptidbindung. In Chromium bestanden alle acht Browsertests. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad und ein erneuter Upload in ByCS/Mebis. Die Szenen wurden zusätzlich an Zwischenständen gerendert und angesehen: Entwinden bei `twist` 1, 0,75, 0,5 und 0,02, Peptidbindung kurz vor und am Haltepunkt, Stoppcodon und freigesetzte Kette.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.

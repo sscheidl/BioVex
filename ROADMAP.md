@@ -5,6 +5,12 @@
 - Überblick, Transkription und Translation mit einer gemeinsamen Beispielsequenz.
 - Animierte Fachzustände und gemeinsame Steuerung für Unterricht und Selbststudium.
 
+## v0.1.1
+
+- Transkription: Die DNA erscheint zuerst als Doppelhelix und entwindet sich zur Strickleiter. Die entstehende RNA ist als mRNA beschriftet.
+- Translation: Eine neue Peptidbindung leuchtet auf. Die Aminosäuren sind größer, der Freisetzungsfaktor ist als Protein gezeichnet.
+- Kopfzeile ohne Künstlernamen.
+
 ## Nach der Unterrichtserprobung
 
 1. Beobachtungen aus dem Unterricht und Rückmeldungen zur Bedienung auf echten iPads einarbeiten.

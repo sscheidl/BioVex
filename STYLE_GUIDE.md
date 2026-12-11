@@ -9,19 +9,19 @@ Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten
 | Uracil | Hellgrün | Runde Aussparung |
 | Guanin | Hellblau | Spitze |
 | Cytosin | Gelb | Kerbe |
-| DNA-Rückgrat | Lavendel und Hellblau mit grauer Kontur | Verdrilltes Band; im Detail zwei gegenläufige Bänder |
+| DNA-Rückgrat | Lavendel und Hellblau mit grauer Kontur | Verdrilltes Band; im Detail zuerst eine rechtsgängige Doppelhelix, danach zwei gegenläufige Bänder als Strickleiter |
 | RNA-Rückgrat | Violett | Einzelnes Band, die Basen stehen senkrecht darauf |
 | Freies Nukleotid | Orange und Violett | Phosphatkreis und Ribose-Fünfeck an der Base |
 | RNA-Polymerase | Sand, durchscheinend | Globuläres Protein mit welliger Kontur und angedeuteten Domänen um die lokale Öffnung |
 | Große Untereinheit | Blau mit hellen Kammern | Glocke mit drei fächerförmig geneigten Kammern, in denen die tRNAs sitzen |
 | Kleine Untereinheit | Hellblau mit hellem Kern | Kräftiges Kissen mit eingezogener Unterseite unter der mRNA |
 | tRNA | Blaue Kontur, graue Sprossen | Kleeblatt mit drei Schleifen, das Anticodon hängt unten |
-| Aminosäuren | Gelb, Flieder, Lachsrot, Hellblau | Ellipse, Sechseck, abgerundetes Rechteck und Kreis an einer grauen Kette |
-| Freisetzungsfaktor | Sand | Protein in Größe einer tRNA an der Position des Stoppcodons |
+| Aminosäuren | Gelb, Flieder, Lachsrot, Hellblau | Ellipse, Sechseck, abgerundetes Rechteck und Kreis an einer grauen Kette; in der Translation um ein Viertel größer |
+| Freisetzungsfaktor | Sand | Globuläres Protein mit welliger Kontur in Größe einer tRNA an der Position des Stoppcodons |
 
 Die Basen greifen nach dem Schlüssel-Schloss-Prinzip ineinander: Rundung in runde Aussparung (A–T, A–U), Spitze in Kerbe (G–C). Buchstaben, Molekülnamen und Führungslinien sind als SVG-Text und -Pfade von den Konturen getrennt. Das Ausschalten der Beschriftungen lässt Farben, Formsignale und Molekülbewegung erhalten. Bereichsnamen stehen in Kapitälchen, die Prozessnamen im Überblick in Rot.
 
-Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Die Untereinheiten des Ribosoms liegen zunächst getrennt im Zellplasma und fügen sich an der mRNA zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied.
+Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Die Transkription beginnt mit der Doppelhelix, die sich um die Mitte des Ausschnitts zur Strickleiter entwindet. Dabei verkürzen sich die Basen mit der Drehung, und die Strangnamen blenden aus, solange sich die Strangenden durch die Achse drehen. Ab dann steht die entstehende RNA als „mRNA“ in der Szene. Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Die Untereinheiten des Ribosoms liegen zunächst getrennt im Zellplasma und fügen sich an der mRNA zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied. Eine neu geknüpfte Peptidbindung leuchtet mit gelbem Saum und einem kleinen Lichtstern auf, blinkt am Haltepunkt dreimal und bleibt bis zum nächsten Schritt hervorgehoben.
 
 Die Einführung zeigt die Mundschleimhaut als mehrschichtiges Gewebe: unten hohe Basalzellen, nach oben flachere Zellen in Rosa mit violetten Kernen. Darauf folgen die einzelne Zelle mit Zellplasma und Zellkern, der Zellkern mit Kernhülle, Kernporen, rauem ER mit Ribosomen und einem Golgi-Apparat und schließlich eine Kernpore in Aufsicht mit achtzähliger Symmetrie. Das Kernplasma nutzt dieselben Farben wie der Zellkern im Überblick. Untertitel stehen links unten in Rot mit hellem Rand.
 
