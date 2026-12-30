@@ -3,6 +3,7 @@
 // 2. ein Gesamt-ZIP mit der Offline-HTML, dem SCORM-Paket und einer Kurzanleitung
 import { readFile, writeFile } from 'node:fs/promises';
 import * as zlib from 'node:zlib';
+import { topics } from './topics.mjs';
 
 // zlib.crc32 gibt es erst ab Node.js 22.2.
 if (typeof zlib.crc32 !== 'function') {
@@ -14,8 +15,6 @@ const { crc32, deflateRawSync } = zlib;
 const app = new URL('./', import.meta.url);
 const read = file => readFile(new URL(file, app));
 const { version } = JSON.parse(await read('package.json'));
-const name = `BioVex-Proteinbiosynthese-${version}`;
-const html = (await read('dist/index.html')).toString('utf8');
 const scorm = (await read('scorm/scorm.js')).toString('utf8');
 
 /** Einfacher ZIP-Schreiber (Deflate, UTF-8-Dateinamen) mit fester Zeitangabe für reproduzierbare Pakete. */
@@ -60,8 +59,12 @@ function zip(entries) {
   return Buffer.concat([...local, directory, end]);
 }
 
+for (const topic of topics) {
+const name = `BioVex-${topic.title.replaceAll(" ", "-")}-${version}`;
+const html = (await read(`dist/${topic.file}`)).toString('utf8');
+const sections = topic.modules.map(([, title]) => title).join(', ');
 const manifest = `<?xml version="1.0" encoding="UTF-8"?>
-<manifest identifier="de.taureon.biovex.proteinbiosynthese" version="${version}"
+<manifest identifier="${topic.identifier}" version="${version}"
   xmlns="http://www.imsproject.org/xsd/imscp_rootv1p1p2"
   xmlns:adlcp="http://www.adlnet.org/xsd/adlcp_rootv1p2"
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -72,9 +75,9 @@ const manifest = `<?xml version="1.0" encoding="UTF-8"?>
   </metadata>
   <organizations default="biovex">
     <organization identifier="biovex">
-      <title>Proteinbiosynthese · BioVex</title>
-      <item identifier="proteinbiosynthese" identifierref="simulation" isvisible="true">
-        <title>Proteinbiosynthese</title>
+      <title>${topic.title} · BioVex</title>
+      <item identifier="${topic.id}" identifierref="simulation" isvisible="true">
+        <title>${topic.title}</title>
       </item>
     </organization>
   </organizations>
@@ -86,12 +89,12 @@ const manifest = `<?xml version="1.0" encoding="UTF-8"?>
   </resources>
 </manifest>
 `;
-if (!html.includes('</body>')) throw new Error('dist/index.html enthält kein </body>. Zuerst npm run build ausführen.');
+if (!html.includes('</body>')) throw new Error(`dist/${topic.file} enthält kein </body>. Zuerst npm run build ausführen.`);
 const scormHtml = html.replace('</body>', '<script src="scorm.js"></script>\n</body>');
 const scormPackage = zip([['imsmanifest.xml', manifest], ['index.html', scormHtml], ['scorm.js', scorm]]);
 
-const readme = `BioVex · Proteinbiosynthese ${version}
-=====================================
+const readme = `BioVex · ${topic.title} ${version}
+${'='.repeat(`BioVex · ${topic.title} ${version}`.length)}
 
 ${name}.html
   Die gesamte Simulation in einer Datei. Im Browser öffnen, sie funktioniert
@@ -102,8 +105,8 @@ ${name}-SCORM12.zip
   Paket im Format SCORM 1.2 für Lernplattformen wie Mebis (Moodle).
   In Moodle: Aktivität „SCORM-Paket“ anlegen und diese ZIP-Datei unverändert
   hochladen, nicht entpacken. Die Lernplattform erhält den Status
-  „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in Überblick,
-  Transkription und Translation jeweils der letzte Schritt erreicht wurde.
+  „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in jedem Abschnitt
+  (${sections}) der letzte Schritt erreicht wurde.
   Außerdem wird die Bearbeitungszeit übermittelt. Es werden keine Punkte
   vergeben.
 `;
@@ -112,3 +115,4 @@ const bundle = zip([[`${name}.html`, html], [`${name}-SCORM12.zip`, scormPackage
 await writeFile(new URL(`dist/${name}-SCORM12.zip`, app), scormPackage);
 await writeFile(new URL(`dist/${name}.zip`, app), bundle);
 console.log(`dist/${name}.zip (${bundle.length} Bytes)\ndist/${name}-SCORM12.zip (${scormPackage.length} Bytes)`);
+}

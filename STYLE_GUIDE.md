@@ -17,11 +17,19 @@ Die Zeichenfläche verwendet ein SVG-Koordinatensystem von 1120 × 430 Einheiten
 | Kleine Untereinheit | Hellblau mit hellem Kern | Kräftiges Kissen mit eingezogener Unterseite unter der mRNA |
 | tRNA | Blaue Kontur, graue Sprossen | Kleeblatt mit drei Schleifen, das Anticodon hängt unten |
 | Aminosäuren | Gelb, Flieder, Lachsrot, Hellblau | Ellipse, Sechseck, abgerundetes Rechteck und Kreis an einer grauen Kette; in der Translation um ein Viertel größer |
+| Neuer DNA-Strang (Replikation) | Orange | Band wie das DNA-Rückgrat, deutlich von den alten Strängen in Lavendel und Hellblau abgesetzt |
+| DNA-Polymerase | Sand, durchscheinend | Wie die RNA-Polymerase, halb so groß, eine je Einzelstrang |
+| Helicase | Rosa, durchscheinend | Protein an der Gabelung |
+| Ligase | Türkis | Kleines Protein an der Lücke zwischen zwei Stücken |
 | Freisetzungsfaktor | Sand | Globuläres Protein mit welliger Kontur in Größe einer tRNA an der Position des Stoppcodons |
 
 Die Basen greifen nach dem Schlüssel-Schloss-Prinzip ineinander: Rundung in runde Aussparung (A–T, A–U), Spitze in Kerbe (G–C). Buchstaben, Molekülnamen und Führungslinien sind als SVG-Text und -Pfade von den Konturen getrennt. Das Ausschalten der Beschriftungen lässt Farben, Formsignale und Molekülbewegung erhalten. Bereichsnamen stehen in Kapitälchen, die Prozessnamen im Überblick in Rot.
 
 Bewegungen verbinden die fachlichen Haltepunkte ohne Sprung: Die Transkription beginnt mit der Doppelhelix, die sich um die Mitte des Ausschnitts zur Strickleiter entwindet. Dabei verkürzen sich die Basen mit der Drehung, und die Strangnamen blenden aus, solange sich die Strangenden durch die Achse drehen. Ab dann steht die entstehende RNA als „mRNA“ in der Szene. Ein neues RNA-Nukleotid fliegt zuerst an seinen Paarungsplatz, danach wächst das Rückgrat bis zu ihm und Phosphat und Ribose gehen darin auf. Im Überblick schreibt die RNA-Polymerase die mRNA ab. Die mRNA schlängelt sich als biegsames Band durch die Kernpore. Die Untereinheiten des Ribosoms liegen zunächst getrennt im Zellplasma und fügen sich an der mRNA zusammen, tRNAs kommen nacheinander an und die Kette wächst Glied für Glied. Eine neu geknüpfte Peptidbindung leuchtet mit gelbem Saum und einem kleinen Lichtstern auf, blinkt am Haltepunkt dreimal und bleibt bis zum nächsten Schritt hervorgehoben.
+
+In der Replikation rücken die alten Stränge an der Gabel so weit auseinander, dass beide neuen Stränge dazwischen Platz haben. Die Stücke des diskontinuierlichen Strangs bleiben durch kurze Lücken getrennt. Schließt die Ligase eine Lücke, leuchtet die Stelle wie eine neue Peptidbindung auf.
+
+Die Codesonne nutzt die Basenfarben in drei Ringen, innen die erste Base. Außen stehen die Aminosäuren mit ihren Abkürzungen, Stoppcodons in Rot, das Startcodon in Grün. Der Leseweg eines Codons ist kräftig gefärbt und dunkel umrandet. DNA und mRNA erscheinen daneben als Stränge wie in der Transkription, die Aminosäuren als Kette wie in der Translation. Veränderte Basen und Aminosäuren einer Mutation tragen einen gelben Hof. In der Übung sind richtige Codons grün und falsche rot hinterlegt.
 
 Die Einführung zeigt die Mundschleimhaut als mehrschichtiges Gewebe: unten hohe Basalzellen, nach oben flachere Zellen in Rosa mit violetten Kernen. Darauf folgen die einzelne Zelle mit Zellplasma und Zellkern, der Zellkern mit Kernhülle, Kernporen, rauem ER mit Ribosomen und einem Golgi-Apparat und schließlich eine Kernpore in Aufsicht mit achtzähliger Symmetrie. Das Kernplasma nutzt dieselben Farben wie der Zellkern im Überblick. Untertitel stehen links unten in Rot mit hellem Rand.
 

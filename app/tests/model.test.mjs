@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const compiled = await build({
   stdin: {
-    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro';",
+    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code';",
     resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
   },
   bundle: true, format: 'esm', write: false,
@@ -13,7 +13,7 @@ const compiled = await build({
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
   readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules,
-  INTRO_LENGTH, STOPS, introFrame, introMarkup } = data;
+  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -235,4 +235,116 @@ test('Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
       assert.doesNotMatch(renderScene(module, step, false), /<text/);
     }
   }
+});
+
+test('Replikation: Beide Tochterstränge sind komplementär und der Ablauf ist semikonservativ', () => {
+  const { forkSteps, overviewSteps: overview, PIECE, GAPS } = replication;
+  for (const steps of [forkSteps, overview]) {
+    const last = steps.at(-1);
+    assert.ok(last.top.every(Boolean) && last.bottom.every(Boolean));
+    assert.equal(last.gaps, 0);
+    assert.equal(last.fork, coding.length - 1);
+    // Neue Basen entstehen nur an geöffneten Stellen und verschwinden nie wieder.
+    steps.forEach((step, k) => {
+      step.top.forEach((present, i) => { if (present) assert.ok(i <= step.fork, `oben ${k}/${i}`); });
+      step.bottom.forEach((present, i) => { if (present) assert.ok(i <= step.fork, `unten ${k}/${i}`); });
+      if (k) steps[k - 1].top.forEach((present, i) => { if (present) assert.ok(step.top[i]); });
+    });
+  }
+  assert.deepEqual(forkSteps.map(s => s.twist), [1, ...Array(forkSteps.length - 1).fill(0)]);
+  // Kontinuierlich: Der untere Strang wächst immer von links bis zur Gabel. Diskontinuierlich: oben in ganzen Stücken.
+  for (const step of forkSteps) {
+    const lead = step.bottom.filter(Boolean).length;
+    assert.deepEqual(step.bottom, step.bottom.map((_, i) => i < lead));
+    assert.equal(step.top.filter(Boolean).length % PIECE, 0);
+  }
+  assert.deepEqual(GAPS, [5, 10]);
+  const order = forkSteps.map(s => `${s.bottom.filter(Boolean).length}/${s.top.filter(Boolean).length}`);
+  assert.deepEqual([...new Set(order)], ['0/0', '5/0', '5/5', '10/5', '10/10', '15/10', '15/15']);
+  // Die Ligase schließt die Lücken erst, nachdem alle Stücke vorhanden sind.
+  const ligation = forkSteps.findIndex(s => s.gaps === 0);
+  assert.ok(forkSteps[ligation].ligase && forkSteps[ligation - 1].ligase && forkSteps[ligation - 1].top.every(Boolean));
+  const svg = replication.renderScene('fork', ligation, true);
+  assert.equal((svg.match(/class="bond-flash"/g) ?? []).length, 4);
+  // Der neue obere Strang trägt die Basen des unteren alten Strangs und umgekehrt.
+  const letters = replication.renderScene('fork', forkSteps.length - 1, true).match(/class="base-letter"[^>]*>[ATGC]</g).map(m => m.at(-2)).join('');
+  assert.equal(letters, [coding, template, template, coding].map(strand => strand.join('')).join(''));
+});
+
+test('Replikation: Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
+  for (const [module, info] of Object.entries(replication.modules)) {
+    assert.equal(info.pace.length, info.steps.length - 1);
+    for (let i = 0; i < info.steps.length; i += .125) {
+      const step = Math.min(i, info.steps.length - 1);
+      const labeled = replication.renderScene(module, step, true);
+      assert.equal(replication.renderScene(module, step, true), labeled);
+      assert.doesNotMatch(labeled, /NaN|undefined|U</);
+      assert.doesNotMatch(replication.renderScene(module, step, false), /<text/);
+    }
+  }
+});
+
+test('Genetischer Code: DNA → mRNA → Aminosäuren mit Start und Stopp', () => {
+  const { read, templateOf, transcriptOf, TASKS, check, sunSteps } = code;
+  assert.equal(templateOf('AUGGCU'), 'TACCGA');
+  assert.equal(transcriptOf('TACCGA'), 'AUGGCU');
+  assert.deepEqual(read('AUGGCUUUCGAAUAA'), { codons: ['AUG', 'GCU', 'UUC', 'GAA', 'UAA'], acids: ['Met', 'Ala', 'Phe', 'Glu', 'stop'], peptide: ['Met', 'Ala', 'Phe', 'Glu'], stopped: true });
+  assert.equal(sunSteps.at(-2).acids, 5);
+  // Jede Übungsaufgabe beginnt mit dem Startcodon, endet mit einem Stoppcodon und enthält sonst keines.
+  for (const rna of TASKS) {
+    const reading = read(rna);
+    assert.equal(reading.codons[0], 'AUG');
+    assert.equal(reading.acids.indexOf('stop'), 4);
+    assert.equal(transcriptOf(templateOf(rna)), rna);
+    const right = check(rna, reading.codons.join(' ').toLowerCase(), reading.peptide.join(' - ') + ' - Stopp');
+    assert.ok(right.mrnaRight && right.acidsRight && !right.thymine);
+    const wrong = check(rna, rna.replace(/U/g, 'T'), reading.peptide.slice(0, 3).join('-'));
+    assert.ok(!wrong.mrnaRight && !wrong.acidsRight && wrong.thymine);
+  }
+  assert.equal(new Set(TASKS.map(rna => read(rna).codons.at(-1))).size, 3);
+});
+
+test('Genetischer Code: Die Codesonne enthält alle 64 Codons und markiert den Leseweg', () => {
+  const sun = code.codeSun([]);
+  assert.equal((sun.match(/class="sun-1"/g) ?? []).length, 4);
+  assert.equal((sun.match(/class="sun-2"/g) ?? []).length, 16);
+  assert.equal((sun.match(/class="sun-3"/g) ?? []).length, 64);
+  const acids = [...sun.matchAll(/class="sun-acid"[^>]*>([^<]+)</g)].map(m => m[1]);
+  assert.equal(acids.filter(name => name === 'Stopp').length, 2);
+  assert.equal(acids.filter(name => name === 'Met · Start').length, 1);
+  assert.equal(new Set(acids.filter(name => name !== 'Stopp').map(name => name.slice(0, 3))).size, 20);
+  const frames = svg => (svg.match(/stroke="#1f2d3a"/g) ?? []).length;
+  assert.deepEqual([1, 2, 3, 4].map(depth => frames(code.codeSun([{ codon: 'AUG', weight: 1, depth }]))), [1, 2, 3, 4]);
+});
+
+test('Genetischer Code: Mutationen wirken wie benannt', () => {
+  const { mutationSteps, read } = code;
+  const original = read(mutationSteps[0].rna);
+  const by = title => read(mutationSteps.find(step => step.title.startsWith(title)).rna);
+  assert.deepEqual(original.peptide, ['Met', 'Ala', 'Tyr', 'Glu', 'Phe']);
+  assert.deepEqual(by('Stille').peptide, original.peptide);
+  const missense = by('Missense').peptide;
+  assert.equal(missense.length, original.peptide.length);
+  assert.equal(missense.filter((acid, i) => acid !== original.peptide[i]).length, 1);
+  assert.deepEqual(by('Nonsense').peptide, ['Met', 'Ala']);
+  for (const [title, length] of [['Rastermutation durch Insertion', 19], ['Rastermutation durch Deletion', 17]]) {
+    const step = mutationSteps.find(s => s.title === title);
+    assert.equal(step.rna.length, length);
+    const shifted = read(step.rna).acids;
+    assert.deepEqual(shifted.slice(0, 2), ['Met', 'Ala']);
+    assert.ok(shifted.slice(2).every((acid, i) => acid !== original.acids[i + 2]));
+  }
+});
+
+test('Genetischer Code: Alle SVG-Zustände sind wiederholbar', () => {
+  for (const module of ['sun', 'mutations', 'practice']) {
+    const steps = code.modules[module].steps;
+    for (let i = 0; i < steps.length; i += .25) {
+      const step = Math.min(i, steps.length - 1);
+      const svg = code.renderScene(module, step, true);
+      assert.equal(code.renderScene(module, step, true), svg);
+      assert.doesNotMatch(svg, /NaN|undefined/);
+    }
+  }
+  assert.match(code.renderPractice(code.TASKS[0], 'AUG', '', 3, false, false, true), /sun-acid/);
 });

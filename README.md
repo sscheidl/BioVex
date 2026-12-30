@@ -1,6 +1,8 @@
-# BioVex · Proteinbiosynthese v0.1.1
+# BioVex v0.2.0 · Proteinbiosynthese, Replikation und genetischer Code
 
 Eine interaktive Lernsimulation für die 9. Klasse am bayerischen Gymnasium. Sie zeigt den Weg von der DNA im Zellkern über die Transkription und den mRNA-Export bis zur Aminosäurekette am Ribosom.
+
+BioVex enthält drei Simulationen. `index.html` zeigt die Proteinbiosynthese, `replikation.html` die semikonservative Replikation der DNA mit kontinuierlichem und diskontinuierlichem Strang, `genetischer-code.html` den Triplett-Code mit Codesonne, Übungen und Mutationen. Alle nutzen dieselbe Darstellung und dieselbe Steuerung.
 
 ## Im Unterricht öffnen
 
@@ -23,7 +25,7 @@ npx playwright install chromium webkit
 npm run test:browser
 ```
 
-Der Build liegt in `app/dist/index.html`. `npm run package` erzeugt zusätzlich `app/dist/BioVex-Proteinbiosynthese-<Version>.zip` mit der Offline-HTML, einer Kurzanleitung und einem SCORM-1.2-Paket für Mebis/Moodle. Das SCORM-Paket meldet „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in allen drei Abschnitten der letzte Schritt erreicht wurde. Die Anbindung in `app/scorm/scorm.js` beobachtet nur die Fortschrittsanzeige und lässt die Simulation unverändert. Playwright legt Aufnahmen in `app/screenshots/` ab. Für einen lokalen HTTP-Test den Ordner `app/dist` mit einem statischen Server bereitstellen.
+Der Build liegt in `app/dist/index.html`, `app/dist/replikation.html` und `app/dist/genetischer-code.html`. `npm run package` erzeugt zusätzlich je Thema `app/dist/BioVex-<Thema>-<Version>.zip` mit der Offline-HTML, einer Kurzanleitung und einem SCORM-1.2-Paket für Mebis/Moodle. Ein SCORM-Paket meldet „unvollständig“ beim Öffnen und „abgeschlossen“, sobald in allen Abschnitten des Themas der letzte Schritt erreicht wurde. Die Anbindung in `app/scorm/scorm.js` beobachtet nur die Fortschrittsanzeige und lässt die Simulation unverändert. Playwright legt Aufnahmen in `app/screenshots/` ab. Für einen lokalen HTTP-Test den Ordner `app/dist` mit einem statischen Server bereitstellen.
 
 ## Gemeinsames Beispiel
 
@@ -35,6 +37,14 @@ Der Build liegt in `app/dist/index.html`. `npm run package` erzeugt zusätzlich 
 | Polypeptid | Methionin – Alanin – Phenylalanin – Glutaminsäure |
 
 Die Simulation zeigt einen kurzen Ausschnitt eines eukaryotischen Vorgangs. RNA-Reifung, regulatorische Bereiche und die molekularen Details der Start- und Stoppmechanismen sind ausgeblendet.
+
+## Replikation
+
+Die Replikation verwendet dieselbe Beispielsequenz. Der Abschnitt **Überblick** zeigt das Prinzip ohne Enzyme: Der Doppelstrang öffnet sich, an beide Einzelstränge lagern sich passende Nukleotide an, und es entstehen zwei Doppelstränge aus je einem alten und einem neuen Strang. Der Abschnitt **Replikationsgabel** zeigt Helicase, zwei DNA-Polymerasen und Ligase. Am unteren Strang entsteht der neue Strang kontinuierlich, am oberen in drei Stücken, die die Ligase verknüpft. Primer, Primase, Topoisomerase und Einzelstrang-bindende Proteine sind ausgelassen.
+
+## Genetischer Code
+
+**Codesonne** leitet am gemeinsamen Beispiel Schritt für Schritt ab: codogener DNA-Strang → mRNA → Codons → Aminosäuren. Die Codesonne markiert dabei den Leseweg von innen nach außen, Start- und Stoppcodon sind hervorgehoben. In **Üben** leiten die Lernenden aus einem codogenen DNA-Strang selbst die mRNA und die Aminosäuresequenz ab. „Prüfen“ markiert jedes Codon und jede Aminosäure als richtig oder falsch, drei gestufte Hilfen und „Lösung zeigen“ stehen bereit. Es gibt sechs Aufgaben, drei gelöste schließen den Abschnitt für die Lernplattform ab. **Mutationen** vergleicht die ursprüngliche Basenfolge mit stiller Mutation, Missense- und Nonsense-Mutation sowie Rastermutationen durch Insertion und Deletion.
 
 - [Gestaltungsrichtlinien](STYLE_GUIDE.md)
 - [Architektur](ARCHITECTURE.md)

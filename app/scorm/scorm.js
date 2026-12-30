@@ -1,6 +1,6 @@
 // SCORM-1.2-Anbindung für die Lernplattform. Die Simulation selbst bleibt unverändert:
 // Dieses Skript beobachtet nur Abschnittsname und Fortschrittsanzeige.
-// „Abgeschlossen“ gilt, sobald in allen drei Abschnitten der letzte Schritt erreicht wurde.
+// „Abgeschlossen“ gilt, sobald in allen Abschnitten der letzte Schritt erreicht wurde.
 (function () {
   'use strict';
   function findApi(win) {
@@ -22,7 +22,9 @@
   function get(key) { return String(api.LMSGetValue(key) || ''); }
   function set(key, value) { return String(api.LMSSetValue(key, value)) === 'true'; }
 
-  var modules = ['Überblick', 'Transkription', 'Translation'];
+  // Die Abschnitte stehen als Reiter in der Kopfzeile der jeweiligen Simulation.
+  var modules = Array.prototype.map.call(document.querySelectorAll('button[data-module]'), function (tab) { return (tab.textContent || '').trim(); });
+  if (!modules.length) return;
   var started = Date.now();
   var finished = false;
   // Nur ein einfaches Objekt aus früheren Sitzungen übernehmen. Alles andere gilt als leerer Fortschritt.

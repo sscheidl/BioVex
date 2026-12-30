@@ -11,10 +11,16 @@
 - Translation: Eine neue Peptidbindung leuchtet auf. Die Aminosäuren sind größer, der Freisetzungsfaktor ist als Protein gezeichnet.
 - Kopfzeile ohne Künstlernamen.
 
+## v0.2.0
+
+- Zweites Thema: semikonservative Replikation mit Überblick und Replikationsgabel (kontinuierlicher und diskontinuierlicher Strang).
+- Drittes Thema: genetischer Code mit Codesonne, Übungen (Prüfung, gestufte Hilfe, Lösung) und Mutationen.
+- Gemeinsame Steuerung für mehrere Themen, je Thema eine HTML-Datei und ein SCORM-Paket.
+
 ## Nach der Unterrichtserprobung
 
 1. Beobachtungen aus dem Unterricht und Rückmeldungen zur Bedienung auf echten iPads einarbeiten.
-2. Übungsmodus mit Ergänzen von RNA-Nukleotiden oder tRNA, direktem Feedback und dreistufiger Hilfe.
-3. Codesonne und eigene Sequenzen.
+2. Übungsmodus auch in Transkription und Translation.
+3. Eigene Sequenzen und zufällig erzeugte Aufgaben zum genetischen Code.
 4. Optionale Details zu Promotor, Terminierung, RNA-Reifung sowie A-, P- und E-Stellen.
-5. SCORM-/Mebis-Einbindung und weitere eigenständige Module zu Replikation, Mutationen und Neurobiologie.
+5. Weitere eigenständige Module zu Mutationen und Neurobiologie.
