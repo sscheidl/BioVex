@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const compiled = await build({
   stdin: {
-    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code';",
+    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code'; export * as division from './division';",
     resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
   },
   bundle: true, format: 'esm', write: false,
@@ -13,7 +13,7 @@ const compiled = await build({
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
   readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules,
-  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code } = data;
+  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code, division } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -347,4 +347,59 @@ test('Genetischer Code: Alle SVG-Zustände sind wiederholbar', () => {
     }
   }
   assert.match(code.renderPractice(code.TASKS[0], 'AUG', '', 3, false, false, true), /sun-acid/);
+});
+
+test('Zellteilung: Mitose erhält, Meiose halbiert den Chromosomensatz', () => {
+  const { mitosisSteps, meiosisSteps, CHROMOSOMES } = division;
+  const cellsOf = step => {
+    // Zellen sind Gruppen sich überlappender Teilzellen. Jedes sichtbare Chromatid liegt in genau einer Zelle.
+    const centers = [...new Set(step.lobes.map(([x, y]) => `${x}/${y}`))].map(key => key.split('/').map(Number));
+    return centers.map(([cx, cy]) => Object.entries(step.bodies).filter(([, body]) => body.o > 0
+      && centers.every(([ox, oy]) => Math.hypot(body.x - cx, body.y - cy) <= Math.hypot(body.x - ox, body.y - oy))).map(([id]) => id).sort());
+  };
+  const kinds = ids => ids.map(id => id.slice(0, 2)).sort().join(' ');
+  // Mitose: zwei Zellen, jede mit allen vier Chromosomen als Ein-Chromatid-Chromosom.
+  const daughters = cellsOf(mitosisSteps.at(-1));
+  assert.equal(daughters.length, 2);
+  for (const cell of daughters) assert.equal(kinds(cell), [...CHROMOSOMES].sort().join(' '));
+  assert.deepEqual(Object.values(mitosisSteps[0].bodies).filter(body => body.o > 0).length, 4);
+  assert.deepEqual(Object.values(mitosisSteps[1].bodies).filter(body => body.o > 0).length, 8);
+  // Meiose I: zwei Zellen mit je einem langen und einem kurzen Zwei-Chromatid-Chromosom.
+  const first = cellsOf(meiosisSteps[5]);
+  assert.equal(first.length, 2);
+  for (const cell of first) {
+    assert.equal(cell.length, 4);
+    assert.deepEqual([...new Set(cell.map(id => id[0]))].sort(), ['L', 'S']);
+    assert.equal(new Set(cell.map(id => id.slice(0, 2))).size, 2);
+  }
+  // Meiose II: vier Zellen mit je einem langen und einem kurzen Chromatid, zwei verschiedene Kombinationen.
+  const gametes = cellsOf(meiosisSteps.at(-1));
+  assert.equal(gametes.length, 4);
+  for (const cell of gametes) assert.deepEqual(cell.map(id => id[0]).sort(), ['L', 'S']);
+  assert.equal(new Set(gametes.map(kinds)).size, 2);
+  assert.ok(gametes.every(cell => new Set(cell.map(id => id[1])).size === 2));
+  // In jedem Schritt liegt jedes sichtbare Chromatid innerhalb einer Teilzelle.
+  for (const step of [...mitosisSteps, ...meiosisSteps]) {
+    for (const [id, body] of Object.entries(step.bodies)) {
+      if (body.o > 0) assert.ok(step.lobes.some(([x, y, r]) => Math.hypot(body.x - x, body.y - y) < r - 8), `${step.title}: ${id}`);
+    }
+  }
+});
+
+test('Zellteilung: Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
+  for (const [module, info] of Object.entries(division.modules)) {
+    assert.equal(info.pace.length, info.steps.length - 1);
+    for (let i = 0; i < info.steps.length; i += .125) {
+      const step = Math.min(i, info.steps.length - 1);
+      const labeled = division.renderScene(module, step, true);
+      assert.equal(division.renderScene(module, step, true), labeled);
+      assert.doesNotMatch(labeled, /NaN|undefined/);
+      assert.doesNotMatch(division.renderScene(module, step, false), /<text/);
+    }
+  }
+  const spindle = svg => (svg.match(/stroke="#8f98a3"/g) ?? []).length;
+  assert.equal(spindle(division.renderScene('mitosis', 3, true)), 8);
+  assert.equal(spindle(division.renderScene('meiosis', 3, true)), 8);
+  assert.equal(spindle(division.renderScene('meiosis', 6, true)), 8);
+  assert.equal(spindle(division.renderScene('mitosis', 0, true)), 0);
 });

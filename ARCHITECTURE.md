@@ -10,6 +10,7 @@
 | `app/src/app.ts` | DOM, Eingaben, Ansicht und Bildtakt für ein Thema (`Topic` aus `topic.ts`) |
 | `app/src/main.ts`, `app/src/replication-main.ts` | Einstieg je Thema: Proteinbiosynthese und Replikation |
 | `app/src/code.ts` | Genetischer Code: Codesonne, Schritte, Übungsabschnitt mit Prüfung und Hilfen, Mutationen |
+| `app/src/division.ts` | Mitose und Meiose: Zustände der Zellen und Chromatiden, Zeichnung und Vergleich |
 | `app/src/replication.ts` | Fachzustände, Texte und Zeichnung der Replikation |
 | `app/topics.mjs` | Liste der Themen für Build und Paket: Titel, Abschnitte, Einstieg, SCORM-Kennung |
 
@@ -22,6 +23,8 @@ Die Transkription beginnt mit der Doppelhelix (`twist` = 1). `helixScene()` proj
 Standardmäßig hält die Wiedergabe nach jedem Schritt an. Erst mit „Automatisch abspielen“ folgen die Haltepunkte nacheinander bis zum Ende des Abschnitts. Bei pausierter Wiedergabe steht auch die Bildposition. Der Fortschrittsregler setzt einen stabilen Haltepunkt direkt. Modulwechsel und Neustart setzen den Zeitgeber zurück. Bei reduzierter Bewegung springt die Darstellung direkt zu den Haltepunkten.
 
 Die Replikation beschreibt jeden Haltepunkt als Zustand: Stand der Gabel, vorhandene Basen beider neuen Stränge, offene Lücken und anwesende Enzyme. Die Szene leitet daraus alles ab. Neue Nukleotide kommen innerhalb eines Übergangs nacheinander an, am kontinuierlichen Strang zur Gabel hin, am diskontinuierlichen von ihr weg. Wandert die Gabel im selben Übergang, öffnet sie sich zuerst.
+
+In `division.ts` ist jedes Chromatid ein eigenes Objekt mit Lage, Drehung und Deckkraft. Ein Zustand legt außerdem vier Teilzellen fest. Liegen Teilzellen aufeinander, bilden sie eine Zelle, rücken sie auseinander, schnürt sich die Zelle durch. Die Spindelfasern ergeben sich aus der Lage der Chromatiden zu den Polen. Der Vergleich spielt beide Schrittfolgen verkleinert ab.
 
 Ein Abschnitt kann statt der Schrittsteuerung ein Übungsfeld mitbringen (`practice` in `ModuleInfo`). `app.ts` blendet dann Schritttext und Wiedergabe aus und übergibt Zeichenfläche und Eingabebereich. Der Übungsabschnitt meldet gelöste Aufgaben über die Fortschrittsanzeige, die auch die SCORM-Anbindung liest.
 

@@ -31,6 +31,8 @@ In der Replikation rücken die alten Stränge an der Gabel so weit auseinander, 
 
 Die Codesonne nutzt die Basenfarben in drei Ringen, innen die erste Base. Außen stehen die Aminosäuren mit ihren Abkürzungen, Stoppcodons in Rot, das Startcodon in Grün. Der Leseweg eines Codons ist kräftig gefärbt und dunkel umrandet. DNA und mRNA erscheinen daneben als Stränge wie in der Transkription, die Aminosäuren als Kette wie in der Translation. Veränderte Basen und Aminosäuren einer Mutation tragen einen gelben Hof. In der Übung sind richtige Codons grün und falsche rot hinterlegt.
 
+Mitose und Meiose zeigen die Zelle in den Farben des Überblicks: Zellplasma hellgelb, Zellkern lavendel. Chromatiden sind abgerundete Stäbe mit dunklem Centromer, mütterliche in Rot, väterliche in Blau. Zwei Chromatiden bilden ein X. In der Interphase sind sie lang und dünn, in der Transportform kurz und dick. Spindelfasern sind graue Linien von den Polen zu den Centromeren.
+
 Die Einführung zeigt die Mundschleimhaut als mehrschichtiges Gewebe: unten hohe Basalzellen, nach oben flachere Zellen in Rosa mit violetten Kernen. Darauf folgen die einzelne Zelle mit Zellplasma und Zellkern, der Zellkern mit Kernhülle, Kernporen, rauem ER mit Ribosomen und einem Golgi-Apparat und schließlich eine Kernpore in Aufsicht mit achtzähliger Symmetrie. Das Kernplasma nutzt dieselben Farben wie der Zellkern im Überblick. Untertitel stehen links unten in Rot mit hellem Rand.
 
 Die Formensprache orientiert sich an Schulbuchabbildungen zur Proteinbiosynthese. Alle SVGs sind eigenständig gezeichnet. Verlagsabbildungen bleiben außerhalb der Versionsverwaltung.

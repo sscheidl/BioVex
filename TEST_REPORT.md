@@ -28,6 +28,8 @@ Nachtrag zum genetischen Code vom 30. Dezember 2026, gleiche Umgebung: `npm run 
 
 Rückmeldung vom 30. Dezember 2026: Die Lehrkraft hat die Testpakete 0.2.0 in ByCS/Mebis geprüft. Der Test lief nach ihrer Rückmeldung gut. Einzelbefunde je Paket sind nicht dokumentiert.
 
+Nachtrag zu v0.3.0 vom 30. Dezember 2026, gleiche Umgebung: `npm run check`, `npm run package` und alle 24 Tests aus `npm test` bestanden. Zwei neue Modelltests prüfen für Mitose und Meiose die Verteilung der Chromatiden auf die Tochterzellen (zwei Zellen mit je vier Chromosomen, vier Keimzellen mit je einem langen und einem kurzen Chromosom in zwei Kombinationen), die Lage aller Chromatiden innerhalb der Zellen, die Spindelfasern und wiederholbare SVG-Zustände. In Chromium bestanden alle zwölf Browsertests, darunter neu der Ablauf von Mitose, Meiose und Vergleich bis zum SCORM-Abschluss. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad und ByCS/Mebis mit den Paketen 0.3.0.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.
