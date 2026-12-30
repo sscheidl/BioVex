@@ -32,6 +32,8 @@ Nachtrag zu v0.3.0 vom 30. Dezember 2026, gleiche Umgebung: `npm run check`, `np
 
 Nachtrag zur überarbeiteten Replikationsgabel vom 30. Dezember 2026, gleiche Umgebung: Die Gabel zeigt jetzt Topoisomerase, Helicase, Primase, RNA-Primer, DNA-Polymerasen, Ligase und Richtungspfeile. `npm run check`, `npm run package` und alle 24 Tests aus `npm test` bestanden. Der Modelltest der Replikation prüft neu: Leitstrang lückenlos vom 5′-Ende zur Gabel, jedes Okazaki-Fragment vom Primer aus von der Gabel weg, kein neues Fragment ohne Primer, Ligation erst nach vollständigen Fragmenten und ersetztem Primer, Reihenfolge der Enzyme, U im Primer und die Zahl der Richtungspfeile. In Chromium bestanden alle zwölf Browsertests. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad und ByCS/Mebis mit dem neuen Paket.
 
+Rückmeldung vom 30. Dezember 2026 zu v0.3.0: Die Lehrkraft hat in ByCS/Mebis getestet, der Test lief nach ihrer Rückmeldung gut. Einzelbefunde je Paket sind nicht dokumentiert.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.
