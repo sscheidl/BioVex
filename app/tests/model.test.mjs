@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const compiled = await build({
   stdin: {
-    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code';",
+    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code'; export * as division from './division';",
     resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
   },
   bundle: true, format: 'esm', write: false,
@@ -13,7 +13,7 @@ const compiled = await build({
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
   readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules,
-  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code } = data;
+  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code, division } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -237,13 +237,16 @@ test('Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
   }
 });
 
-test('Replikation: Beide Tochterstränge sind komplementär und der Ablauf ist semikonservativ', () => {
-  const { forkSteps, overviewSteps: overview, PIECE, GAPS } = replication;
+test('Replikation: Leitstrang kontinuierlich, Folgestrang in Okazaki-Fragmenten, semikonservativ', () => {
+  const { forkSteps, overviewSteps: overview, PIECE, PRIMER, GAPS } = replication;
   for (const steps of [forkSteps, overview]) {
     const last = steps.at(-1);
     assert.ok(last.top.every(Boolean) && last.bottom.every(Boolean));
-    assert.equal(last.gaps, 0);
+    assert.deepEqual(last.gaps, [0, 0]);
+    assert.ok(!last.topPrimer.some(Boolean) && !last.bottomPrimer.some(Boolean));
     assert.equal(last.fork, coding.length - 1);
+    assert.equal(steps[0].twist, 1);
+    assert.ok(steps.slice(1).every(step => step.twist === 0));
     // Neue Basen entstehen nur an geöffneten Stellen und verschwinden nie wieder.
     steps.forEach((step, k) => {
       step.top.forEach((present, i) => { if (present) assert.ok(i <= step.fork, `oben ${k}/${i}`); });
@@ -251,24 +254,55 @@ test('Replikation: Beide Tochterstränge sind komplementär und der Ablauf ist s
       if (k) steps[k - 1].top.forEach((present, i) => { if (present) assert.ok(step.top[i]); });
     });
   }
-  assert.deepEqual(forkSteps.map(s => s.twist), [1, ...Array(forkSteps.length - 1).fill(0)]);
-  // Kontinuierlich: Der untere Strang wächst immer von links bis zur Gabel. Diskontinuierlich: oben in ganzen Stücken.
-  for (const step of forkSteps) {
-    const lead = step.bottom.filter(Boolean).length;
-    assert.deepEqual(step.bottom, step.bottom.map((_, i) => i < lead));
-    assert.equal(step.top.filter(Boolean).length % PIECE, 0);
-  }
   assert.deepEqual(GAPS, [5, 10]);
-  const order = forkSteps.map(s => `${s.bottom.filter(Boolean).length}/${s.top.filter(Boolean).length}`);
-  assert.deepEqual([...new Set(order)], ['0/0', '5/0', '5/5', '10/5', '10/10', '15/10', '15/15']);
-  // Die Ligase schließt die Lücken erst, nachdem alle Stücke vorhanden sind.
-  const ligation = forkSteps.findIndex(s => s.gaps === 0);
-  assert.ok(forkSteps[ligation].ligase && forkSteps[ligation - 1].ligase && forkSteps[ligation - 1].top.every(Boolean));
-  const svg = replication.renderScene('fork', ligation, true);
-  assert.equal((svg.match(/class="bond-flash"/g) ?? []).length, 4);
-  // Der neue obere Strang trägt die Basen des unteren alten Strangs und umgekehrt.
-  const letters = replication.renderScene('fork', forkSteps.length - 1, true).match(/class="base-letter"[^>]*>[ATGC]</g).map(m => m.at(-2)).join('');
-  assert.equal(letters, [coding, template, template, coding].map(strand => strand.join('')).join(''));
+  const count = flags => flags.filter(Boolean).length;
+  forkSteps.forEach((step, k) => {
+    // Leitstrang: lückenlos von links (5′) bis zur Gabel. Er beginnt mit einem Primer am 5′-Ende.
+    const lead = count(step.bottom);
+    assert.deepEqual(step.bottom, step.bottom.map((_, i) => i < lead));
+    step.bottomPrimer.forEach((primer, i) => { if (primer) assert.ok(i < PRIMER && step.bottom[i]); });
+    // Folgestrang: Jedes Fragment wächst von seinem rechten Ende (Primer, 5′) nach links (3′), also von der Gabel weg.
+    for (let from = 0; from < coding.length; from += PIECE) {
+      const piece = step.top.slice(from, from + PIECE);
+      const made = count(piece);
+      assert.deepEqual(piece, piece.map((_, i) => i >= PIECE - made), `Schritt ${k}, Fragment ab ${from}`);
+      step.topPrimer.slice(from, from + PIECE).forEach((primer, i) => { if (primer) assert.ok(i >= PIECE - PRIMER && piece[i]); });
+    }
+    // Keine DNA ohne Primer: Sobald ein Strang oder Fragment begonnen ist, war sein Startstück zuerst RNA.
+    if (k && count(step.top) > count(forkSteps[k - 1].top)) {
+      const fresh = step.top.map((present, i) => present && !forkSteps[k - 1].top[i]);
+      const startsNew = fresh.some((isNew, i) => isNew && (i % PIECE === PIECE - 1));
+      if (startsNew) assert.ok(fresh.every((isNew, i) => !isNew || step.topPrimer[i]), `Schritt ${k}: neues Fragment beginnt mit Primer`);
+    }
+    // Die Ligase verknüpft erst, wenn beide Fragmente vollständig sind und an der Nahtstelle kein Primer mehr liegt.
+    step.gaps.forEach((gap, g) => {
+      if (gap === 0) {
+        const at = GAPS[g];
+        assert.ok(step.top.slice(at - PIECE, at + PIECE).every(Boolean), `Schritt ${k}: Fragmente an Naht ${g} vollständig`);
+        assert.ok(!step.topPrimer[at - 1] && !step.topPrimer[at - 2], `Schritt ${k}: Primer an Naht ${g} ersetzt`);
+      }
+    });
+    if (step.ligase >= 0) assert.equal(step.gaps[step.ligase], 0);
+    assert.equal(step.polymerases && count(step.bottom) > PRIMER, step.polymerases);
+  });
+  // Die Enzyme treten in der fachlich richtigen Reihenfolge auf.
+  const first = test => forkSteps.findIndex(test);
+  const order = [first(s => s.helicase && s.topoisomerase), first(s => s.fork >= 0), first(s => s.primaseTop >= 0), first(s => s.polymerases), first(s => s.ligase >= 0)];
+  assert.deepEqual(order, [...order].sort((p, q) => p - q));
+  assert.ok(order.every((index, k) => index > 0 && (k === 0 || index > order[k - 1])));
+  // Die erste Ligation geschieht, während die Gabel noch wandert.
+  assert.ok(first(s => s.ligase === 0) < first(s => s.fork === coding.length - 1));
+  const ligation = first(s => s.ligase === 0);
+  assert.equal((replication.renderScene('fork', ligation, true).match(/class="bond-flash"/g) ?? []).length, 2);
+  // Primer sind RNA: Solange sie vorhanden sind, steht U statt T im neuen Strang.
+  const letters = svg => (svg.match(/class="base-letter"[^>]*>[ATGCU]</g) ?? []).map(m => m.at(-2)).join('');
+  assert.match(letters(replication.renderScene('fork', first(s => s.polymerases), true)), /U/);
+  // Am Ende trägt der neue obere Strang die Basen des unteren alten Strangs und umgekehrt, ohne RNA.
+  assert.equal(letters(replication.renderScene('fork', forkSteps.length - 1, true)), [coding, template, template, coding].map(strand => strand.join('')).join(''));
+  // Richtungspfeile: einer am Leitstrang, einer je begonnenem Okazaki-Fragment.
+  const arrows = svg => (svg.match(/stroke="#a8501c"[^>]*marker-end/g) ?? []).length;
+  assert.equal(arrows(replication.renderScene('fork', first(s => s.polymerases), false)), 2);
+  assert.equal(arrows(replication.renderScene('fork', first(s => s.fork === coding.length - 1) + 1, false)), 4);
 });
 
 test('Replikation: Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
@@ -278,7 +312,7 @@ test('Replikation: Alle SVG-Zustände und Übergänge sind wiederholbar', () => 
       const step = Math.min(i, info.steps.length - 1);
       const labeled = replication.renderScene(module, step, true);
       assert.equal(replication.renderScene(module, step, true), labeled);
-      assert.doesNotMatch(labeled, /NaN|undefined|U</);
+      assert.doesNotMatch(labeled, /NaN|undefined/);
       assert.doesNotMatch(replication.renderScene(module, step, false), /<text/);
     }
   }
@@ -347,4 +381,59 @@ test('Genetischer Code: Alle SVG-Zustände sind wiederholbar', () => {
     }
   }
   assert.match(code.renderPractice(code.TASKS[0], 'AUG', '', 3, false, false, true), /sun-acid/);
+});
+
+test('Zellteilung: Mitose erhält, Meiose halbiert den Chromosomensatz', () => {
+  const { mitosisSteps, meiosisSteps, CHROMOSOMES } = division;
+  const cellsOf = step => {
+    // Zellen sind Gruppen sich überlappender Teilzellen. Jedes sichtbare Chromatid liegt in genau einer Zelle.
+    const centers = [...new Set(step.lobes.map(([x, y]) => `${x}/${y}`))].map(key => key.split('/').map(Number));
+    return centers.map(([cx, cy]) => Object.entries(step.bodies).filter(([, body]) => body.o > 0
+      && centers.every(([ox, oy]) => Math.hypot(body.x - cx, body.y - cy) <= Math.hypot(body.x - ox, body.y - oy))).map(([id]) => id).sort());
+  };
+  const kinds = ids => ids.map(id => id.slice(0, 2)).sort().join(' ');
+  // Mitose: zwei Zellen, jede mit allen vier Chromosomen als Ein-Chromatid-Chromosom.
+  const daughters = cellsOf(mitosisSteps.at(-1));
+  assert.equal(daughters.length, 2);
+  for (const cell of daughters) assert.equal(kinds(cell), [...CHROMOSOMES].sort().join(' '));
+  assert.deepEqual(Object.values(mitosisSteps[0].bodies).filter(body => body.o > 0).length, 4);
+  assert.deepEqual(Object.values(mitosisSteps[1].bodies).filter(body => body.o > 0).length, 8);
+  // Meiose I: zwei Zellen mit je einem langen und einem kurzen Zwei-Chromatid-Chromosom.
+  const first = cellsOf(meiosisSteps[5]);
+  assert.equal(first.length, 2);
+  for (const cell of first) {
+    assert.equal(cell.length, 4);
+    assert.deepEqual([...new Set(cell.map(id => id[0]))].sort(), ['L', 'S']);
+    assert.equal(new Set(cell.map(id => id.slice(0, 2))).size, 2);
+  }
+  // Meiose II: vier Zellen mit je einem langen und einem kurzen Chromatid, zwei verschiedene Kombinationen.
+  const gametes = cellsOf(meiosisSteps.at(-1));
+  assert.equal(gametes.length, 4);
+  for (const cell of gametes) assert.deepEqual(cell.map(id => id[0]).sort(), ['L', 'S']);
+  assert.equal(new Set(gametes.map(kinds)).size, 2);
+  assert.ok(gametes.every(cell => new Set(cell.map(id => id[1])).size === 2));
+  // In jedem Schritt liegt jedes sichtbare Chromatid innerhalb einer Teilzelle.
+  for (const step of [...mitosisSteps, ...meiosisSteps]) {
+    for (const [id, body] of Object.entries(step.bodies)) {
+      if (body.o > 0) assert.ok(step.lobes.some(([x, y, r]) => Math.hypot(body.x - x, body.y - y) < r - 8), `${step.title}: ${id}`);
+    }
+  }
+});
+
+test('Zellteilung: Alle SVG-Zustände und Übergänge sind wiederholbar', () => {
+  for (const [module, info] of Object.entries(division.modules)) {
+    assert.equal(info.pace.length, info.steps.length - 1);
+    for (let i = 0; i < info.steps.length; i += .125) {
+      const step = Math.min(i, info.steps.length - 1);
+      const labeled = division.renderScene(module, step, true);
+      assert.equal(division.renderScene(module, step, true), labeled);
+      assert.doesNotMatch(labeled, /NaN|undefined/);
+      assert.doesNotMatch(division.renderScene(module, step, false), /<text/);
+    }
+  }
+  const spindle = svg => (svg.match(/stroke="#8f98a3"/g) ?? []).length;
+  assert.equal(spindle(division.renderScene('mitosis', 3, true)), 8);
+  assert.equal(spindle(division.renderScene('meiosis', 3, true)), 8);
+  assert.equal(spindle(division.renderScene('meiosis', 6, true)), 8);
+  assert.equal(spindle(division.renderScene('mitosis', 0, true)), 0);
 });

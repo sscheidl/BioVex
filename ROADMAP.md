@@ -17,6 +17,11 @@
 - Drittes Thema: genetischer Code mit Codesonne, Übungen (Prüfung, gestufte Hilfe, Lösung) und Mutationen.
 - Gemeinsame Steuerung für mehrere Themen, je Thema eine HTML-Datei und ein SCORM-Paket.
 
+## v0.3.0
+
+- Viertes Thema: Mitose und Meiose mit Vergleich.
+- Fertige SCORM-Pakete im Ordner `release/`.
+
 ## Nach der Unterrichtserprobung
 
 1. Beobachtungen aus dem Unterricht und Rückmeldungen zur Bedienung auf echten iPads einarbeiten.
