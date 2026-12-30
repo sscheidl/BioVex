@@ -34,6 +34,8 @@ Nachtrag zur überarbeiteten Replikationsgabel vom 30. Dezember 2026, gleiche Um
 
 Rückmeldung vom 30. Dezember 2026 zu v0.3.0: Die Lehrkraft hat in ByCS/Mebis getestet, der Test lief nach ihrer Rückmeldung gut. Einzelbefunde je Paket sind nicht dokumentiert.
 
+Nachtrag zu v0.4.0 vom 30. Dezember 2026, gleiche Umgebung: `npm run check`, `npm run package` und alle 26 Tests aus `npm test` bestanden. Zwei neue Modelltests prüfen den Meiosefehler (Verteilung nach der Nichttrennung, vier Keimzellen mit drei bzw. einem Chromosom, befruchtete Eizelle mit drei kurzen Chromosomen) und das Karyogramm (46 Chromosomen, Y-Chromosom, Trisomie 21, Auswertung aller sechs Übungsaufgaben, keine verratene Lösung in der Beschriftung). In Chromium bestanden alle zwölf Browsertests. Der Test des Themas durchläuft jetzt auch Meiosefehler, Karyogramm und die Übung mit falscher Antwort, Hilfen, drei gelösten Aufgaben und gezeigter Lösung bis zum SCORM-Abschluss. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad und ByCS/Mebis mit dem Paket 0.4.0.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.

@@ -1,7 +1,7 @@
 import { defs, group, leader, mix, text } from './svg';
 import type { Caption, ModuleInfo } from './topic';
 
-export type DivisionModule = 'mitosis' | 'meiosis' | 'compare';
+export type DivisionModule = 'mitosis' | 'meiosis' | 'error' | 'compare';
 
 const clamp = (amount: number) => Math.min(1, Math.max(0, amount));
 const smooth = (amount: number) => amount * amount * (3 - 2 * amount);
@@ -12,7 +12,8 @@ const n = (value: number) => Math.round(value * 100) / 100;
 export const CHROMOSOMES = ['Lm', 'Lp', 'Sm', 'Sp'] as const;
 type Chromosome = typeof CHROMOSOMES[number];
 const LENGTH: Record<string, number> = { L: 68, S: 44 };
-const COLORS: Record<string, readonly [string, string]> = { m: ['#ee8fa0', '#b5405c'], p: ['#7fb2e2', '#2f6aa8'] };
+// x = Chromosomen der zweiten Keimzelle bei der Befruchtung.
+export const COLORS: Record<string, readonly [string, string]> = { m: ['#ee8fa0', '#b5405c'], p: ['#7fb2e2', '#2f6aa8'], x: ['#8fcf9a', '#3a8a50'] };
 
 /** Ein Chromatid: Lage des Centromers, Drehung in Grad und Deckkraft. */
 type Body = { x: number; y: number; a: number; o: number };
@@ -143,6 +144,62 @@ export const meiosisSteps: readonly Division[] = [
     notes: [{ text: 'n = 2', x: C[0], y: UP + 6, kind: 'minor' }, { text: 'n = 2', x: C[0], y: DOWN + 6, kind: 'minor' }] },
 ];
 
+// ---------------------------------------------------------------- Meiosefehler
+
+// Das kurze Chromosomenpaar steht im Modell für das Chromosomenpaar 21. Es wird in der 1. Reifeteilung nicht getrennt.
+const AWAY = 1400;
+const partner = (x: number, y: number, o: number): Record<string, Body> => ({ Lxa: { x: x - 16, y: y - 8, a: 34, o }, Sxa: { x: x + 20, y: y + 14, a: -48, o } });
+const five = (lobes: readonly Circle[], extra: Circle): Circle[] => [...lobes, extra];
+const outside: Circle = [AWAY, C[1], 80];
+const errorBase = { ...base, lobes: five(one, outside) };
+const stuck: Placing = { Lm: [LEFT - 52, C[1], 90], Sp: [LEFT + 4, C[1], 90], Sm: [LEFT + 52, C[1], 90], Lp: [RIGHT, C[1], 90] };
+/** In den kleinen Keimzellen rücken die Chromosomen näher an die Zellmitte. */
+const mid = (x: number) => (x < C[0] ? LEFT : RIGHT) + (x - (x < C[0] ? LEFT : RIGHT)) * .62;
+const stuckSplit = (up: number, down: number) => single(Object.fromEntries(Object.entries(stuck).flatMap(([id, [x]], k) =>
+  [[`${id}a`, [mid(x), up, k % 2 ? 58 : -52]], [`${id}b`, [mid(x), down, k % 2 ? -50 : 56]]])));
+const eggAt = (x: number, y: number) => ({ Lma: { x: x - 44, y: y - 26, a: -32, o: 1 }, Spa: { x: x + 6, y: y + 36, a: 58, o: 1 }, Sma: { x: x + 44, y: y - 20, a: -62, o: 1 } });
+const gone = (bodies: Record<string, Body>) => Object.fromEntries(Object.entries(bodies).map(([id, body]) => [id, { ...body, y: body.y + 420 }]));
+const fourCells = stuckSplit(UP, DOWN);
+const rest = Object.fromEntries(Object.entries(fourCells).filter(([id]) => !['Lma', 'Spa', 'Sma'].includes(id)));
+export const errorSteps: readonly Division[] = [
+  { ...errorBase, bodies: { ...joined(scattered(C[0], C[1])), ...partner(AWAY, C[1], 0) }, title: 'Eine Zelle vor der Meiose',
+    detail: 'Bei der Meiose können Fehler auftreten. Im Modell steht das kurze Chromosomenpaar für das Chromosomenpaar 21 des Menschen. Die DNA ist bereits verdoppelt.',
+    notes: [{ text: 'Chromosomenpaar 21 (im Modell)', x: 770, y: 318, to: [C[0] + 48, C[1] + 34], anchor: 'start' }, count('2n = 4', C[0], 392)] },
+  { ...errorBase, nuclei: noNuclei(C), condense: 1, spindle: 1, bodies: { ...joined(pairs(26)), ...partner(AWAY, C[1], 0) }, title: '1. Reifeteilung: Die Paare ordnen sich an',
+    detail: 'Zunächst läuft alles normal: Die homologen Chromosomen liegen als Paare in der Äquatorialebene.',
+    notes: [{ text: 'Äquatorialebene', x: C[0], y: 34, kind: 'minor' }] },
+  { ...errorBase, nuclei: noNuclei(C), condense: 1, spindle: 1,
+    bodies: { ...joined({ Lm: [C[0] - 98, C[1] - 52, 90], Lp: [C[0] + 98, C[1] - 52, 90], Sp: [C[0] - 112, C[1] + 56, 90], Sm: [C[0] - 78, C[1] + 70, 90] }), ...partner(AWAY, C[1], 0) },
+    title: 'Der Fehler: Ein Paar wird nicht getrennt',
+    detail: 'Das lange Paar wird richtig getrennt. Die beiden Chromosomen des kurzen Paares wandern aber gemeinsam zum selben Pol. Dem anderen Pol fehlt dieses Chromosom.',
+    notes: [{ text: 'beide Chromosomen 21', x: 150, y: 330, to: [C[0] - 104, C[1] + 78], anchor: 'start' }] },
+  { ...errorBase, lobes: five(two(122), outside), nuclei: noNuclei([LEFT, C[1]], [LEFT, C[1]], [RIGHT, C[1]], [RIGHT, C[1]]), condense: 1, spindles: upright,
+    bodies: { ...joined({ Lm: [LEFT - 42, C[1] - 8, 80], Sp: [LEFT + 8, C[1] + 40, 104], Sm: [LEFT + 50, C[1] - 26, 96], Lp: [RIGHT, C[1], 84] }), ...partner(AWAY, C[1], 0) },
+    title: 'Zwei Zellen mit falscher Chromosomenzahl',
+    detail: 'Die linke Zelle hat ein Chromosom zu viel, der rechten fehlt eines.',
+    notes: [count('n + 1 = 3', LEFT, 392), count('n − 1 = 1', RIGHT, 392)] },
+  { ...errorBase, lobes: five(two(122), outside), nuclei: noNuclei([LEFT, C[1]], [LEFT, C[1]], [RIGHT, C[1]], [RIGHT, C[1]]), condense: 1, spindles: upright, spindle: 1,
+    bodies: { ...joined(stuck), ...partner(AWAY, C[1], 0) }, title: '2. Reifeteilung: Die Chromatiden werden getrennt',
+    detail: 'Die zweite Teilung verläuft ohne Fehler. Sie trennt nur die Chromatiden und kann die falsche Verteilung nicht mehr ausgleichen.',
+    notes: [] },
+  { ...errorBase, lobes: five([[LEFT, UP, 92], [LEFT, DOWN, 92], [RIGHT, UP, 92], [RIGHT, DOWN, 92]], outside),
+    nuclei: [[LEFT, UP, 62, 1], [LEFT, DOWN, 62, 1], [RIGHT, UP, 58, 1], [RIGHT, DOWN, 58, 1]], spindles: upright,
+    bodies: { ...fourCells, ...partner(AWAY, C[1], 0) }, title: 'Vier fehlerhafte Keimzellen',
+    detail: 'Zwei Keimzellen enthalten das Chromosom 21 doppelt, zwei enthalten es gar nicht. Solche Fehler können auch in der 2. Reifeteilung entstehen, wenn sich Chromatiden nicht trennen.',
+    notes: [{ text: 'Chromosom 21 doppelt', x: LEFT, y: C[1] + 5, kind: 'minor' }, { text: 'Chromosom 21 fehlt', x: RIGHT, y: C[1] + 5, kind: 'minor' }] },
+  { ...errorBase, lobes: five([[440, C[1], 104], [LEFT, DOWN + 420, 92], [RIGHT, UP + 420, 92], [RIGHT, DOWN + 420, 92]], [700, C[1], 78]),
+    nuclei: [[440, C[1], 70, 1], [LEFT, DOWN + 420, 62, 1], [RIGHT, UP + 420, 58, 1], [700, C[1], 50, 1]], spindles: upright,
+    bodies: { ...gone(rest), ...eggAt(440, C[1]), ...partner(700, C[1], 1) }, title: 'Befruchtung',
+    detail: 'Eine Keimzelle mit zwei Chromosomen 21 trifft auf eine normale Keimzelle des anderen Elternteils (grün). Diese bringt von jedem Chromosom eines mit.',
+    notes: [count('n + 1', 440, 356), count('n', 700, 330), { text: 'normale Keimzelle', x: 812, y: 150, to: [744, 180], anchor: 'start' }] },
+  { ...errorBase, lobes: five([[C[0], C[1], 148], [LEFT, DOWN + 420, 92], [RIGHT, UP + 420, 92], [RIGHT, DOWN + 420, 92]], [C[0], C[1], 148]),
+    nuclei: [[C[0], C[1], 100, 1], [LEFT, DOWN + 420, 62, 1], [RIGHT, UP + 420, 58, 1], [C[0], C[1], 100, 1]], spindles: upright,
+    bodies: { ...gone(rest), ...eggAt(C[0] - 14, C[1] - 6), Lxa: { x: C[0] + 6, y: C[1] - 58, a: 22, o: 1 }, Sxa: { x: C[0] - 44, y: C[1] + 50, a: -18, o: 1 } },
+    title: 'Trisomie: Ein Chromosom ist dreifach vorhanden',
+    detail: 'Die befruchtete Eizelle enthält das Chromosom 21 dreimal statt zweimal. Beim Menschen sind es dann 47 statt 46 Chromosomen. Alle Körperzellen, die daraus entstehen, tragen diese Trisomie 21 (Down-Syndrom).',
+    notes: [{ text: 'drei Chromosomen 21', x: 770, y: 318, to: [C[0] + 2, C[1] + 34], anchor: 'start' }, count('2n + 1 = 5', C[0], 392)] },
+];
+
 // ---------------------------------------------------------------- Zeichnung
 
 const lerp = (a: Division, b: Division, t: number) => ({
@@ -201,8 +258,8 @@ function cells(a: Division, b: Division, t: number) {
 }
 
 const swatch = (x: number, y: number, kind: string) => `<path d="M${x} ${y}h26" stroke="${COLORS[kind][1]}" stroke-width="12.6" stroke-linecap="round"/><path d="M${x} ${y}h26" stroke="${COLORS[kind][0]}" stroke-width="10" stroke-linecap="round"/>`;
-const key = (labels: boolean) => swatch(34, 30, 'm') + swatch(34, 58, 'p')
-  + (labels ? text('von der Mutter', 76, 35, 'minor', 'start') + text('vom Vater', 76, 63, 'minor', 'start') : '');
+const key = (labels: boolean, other = 0) => swatch(34, 30, 'm') + swatch(34, 58, 'p') + group(swatch(34, 86, 'x'), 0, 0, 1, other)
+  + (labels ? text('von der Mutter', 76, 35, 'minor', 'start') + text('vom Vater', 76, 63, 'minor', 'start') + group(text('anderer Elternteil', 76, 91, 'minor', 'start'), 0, 0, 1, other) : '');
 function notes(a: Division, b: Division, t: number) {
   const draw = (step: Division, opacity: number) => opacity <= 0 ? '' : group(step.notes.map(note =>
     note.to ? leader(note.text, note.x, note.y, note.to[0], note.to[1], note.anchor ?? 'middle') : text(note.text, note.x, note.y, note.kind ?? 'label', note.anchor ?? 'middle')).join(''), 0, 0, 1, opacity);
@@ -215,7 +272,7 @@ function divisionScene(steps: readonly Division[], index: number, labels: boolea
   const equator = mix(Number(a.notes.some(note => note.text === 'Äquatorialebene')), Number(b.notes.some(note => note.text === 'Äquatorialebene')), t);
   return cells(a, b, t)
     + group(`<path d="M${C[0]} 46V396" stroke="#7a8590" stroke-width="1.6" stroke-dasharray="7 7" fill="none"/>`, 0, 0, 1, equator)
-    + key(labels) + (labels ? notes(a, b, t) : '');
+    + key(labels, mix(a.bodies.Lxa?.o ?? 0, b.bodies.Lxa?.o ?? 0, t)) + (labels ? notes(a, b, t) : '');
 }
 
 // ---------------------------------------------------------------- Vergleich
@@ -253,6 +310,7 @@ function compareScene(a: Compare, b: Compare, t: number, labels: boolean) {
 
 export const modules: Record<DivisionModule, ModuleInfo> = {
   mitosis: { name: 'Mitose', steps: mitosisSteps, duration: 570, pace: mitosisSteps.slice(1).map(() => 3.2), note: 'Modellzelle mit vier Chromosomen (2n = 4).', hiddenBases: 'all' },
+  error: { name: 'Meiosefehler', steps: errorSteps, duration: 570, pace: errorSteps.slice(1).map(() => 3.2), note: 'Modell: Das kurze Chromosomenpaar steht für das Chromosomenpaar 21.', hiddenBases: 'all' },
   meiosis: { name: 'Meiose', steps: meiosisSteps, duration: 570, pace: meiosisSteps.slice(1).map(() => 3.2), note: 'Vereinfachtes Modell ohne Crossing-over.', hiddenBases: 'all' },
   compare: { name: 'Vergleich', steps: compareSteps, duration: 570, pace: [16, 22, 1.5], note: 'Beide Teilungen laufen verkleinert nebeneinander ab.', hiddenBases: 'all' },
 };
@@ -263,5 +321,5 @@ export function renderScene(module: DivisionModule, index: number, labels: boole
     const t = index - i;
     return defs + compareScene(compareSteps[i], compareSteps[t === 0 ? i : i + 1], t, labels);
   }
-  return defs + divisionScene(module === 'mitosis' ? mitosisSteps : meiosisSteps, index, labels);
+  return defs + divisionScene(module === 'mitosis' ? mitosisSteps : module === 'error' ? errorSteps : meiosisSteps, index, labels);
 }

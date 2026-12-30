@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 const compiled = await build({
   stdin: {
-    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code'; export * as division from './division';",
+    contents: "export * from './biology'; export * from './steps'; export * from './player'; export * from './scenes'; export * from './intro'; export * as replication from './replication'; export * as code from './code'; export * as division from './division'; export * as karyo from './karyo';",
     resolveDir: fileURLToPath(new URL('../src/', import.meta.url)),
   },
   bundle: true, format: 'esm', write: false,
@@ -13,7 +13,7 @@ const compiled = await build({
 const data = await import('data:text/javascript;base64,' + Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const { Player, dnaComplement, transcribe, coding, template, transcript, frame, decode, anticodon3to5,
   readingFrame, transcriptionSteps, translationSteps, overviewSteps, renderScene, modules,
-  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code, division } = data;
+  INTRO_LENGTH, STOPS, introFrame, introMarkup, replication, code, division, karyo } = data;
 
 test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
   assert.equal(dnaComplement([...'ATGC']).join(''), 'TACG');
@@ -436,4 +436,50 @@ test('Zellteilung: Alle SVG-Zustände und Übergänge sind wiederholbar', () => 
   assert.equal(spindle(division.renderScene('meiosis', 3, true)), 8);
   assert.equal(spindle(division.renderScene('meiosis', 6, true)), 8);
   assert.equal(spindle(division.renderScene('mitosis', 0, true)), 0);
+});
+
+test('Meiosefehler: Nichttrennung führt über die Befruchtung zur Trisomie', () => {
+  const { errorSteps } = division;
+  const inside = (step, lobe) => Object.entries(step.bodies).filter(([, body]) => body.o > 0
+    && Math.hypot(body.x - step.lobes[lobe][0], body.y - step.lobes[lobe][1]) < step.lobes[lobe][2]).map(([id]) => id.slice(0, 2)).sort();
+  // Nach der fehlerhaften 1. Reifeteilung: links beide kurzen Chromosomen, rechts keines.
+  assert.deepEqual([...new Set(inside(errorSteps[3], 0))], ['Lm', 'Sm', 'Sp']);
+  assert.deepEqual([...new Set(inside(errorSteps[3], 2))], ['Lp']);
+  // Vier Keimzellen: zwei mit drei, zwei mit einem Chromosom.
+  assert.deepEqual([0, 1, 2, 3].map(lobe => inside(errorSteps[5], lobe).length), [3, 3, 1, 1]);
+  // Befruchtete Eizelle: zwei lange und drei kurze Chromosomen.
+  const zygote = inside(errorSteps.at(-1), 0);
+  assert.equal(zygote.filter(id => id[0] === 'L').length, 2);
+  assert.equal(zygote.filter(id => id[0] === 'S').length, 3);
+  for (const step of errorSteps) assert.deepEqual(Object.keys(step.bodies).sort(), Object.keys(errorSteps[0].bodies).sort());
+  for (let i = 0; i <= errorSteps.length - 1; i += .25) {
+    const svg = division.renderScene('error', i, true);
+    assert.equal(division.renderScene('error', i, true), svg);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.doesNotMatch(division.renderScene('error', i, false), /<text/);
+  }
+});
+
+test('Karyogramm: Chromosomensätze, Auswertung und Zeichnung', () => {
+  const { chromosomes, describe, TASKS, FINDINGS, check, karyoSteps, renderKaryo, renderKaryoPractice } = karyo;
+  assert.equal(chromosomes({ sex: 'XX' }).length, 46);
+  assert.equal(chromosomes({ sex: 'XY' }).filter(item => item.kind === 'Y').length, 1);
+  assert.equal(chromosomes({ sex: 'XY', extra: '21' }).filter(item => item.kind === '21').length, 3);
+  assert.deepEqual(TASKS.map(task => describe(task.type).count), [46, 47, 46, 47, 45, 47]);
+  for (const task of TASKS) {
+    const { count, sex } = describe(task.type);
+    assert.ok(FINDINGS.includes(task.finding));
+    assert.deepEqual(check(task, String(count), sex, task.finding), { count: true, sex: true, finding: true });
+    assert.deepEqual(check(task, String(count + 1), sex === 'XX' ? 'XY' : 'XX', ''), { count: false, sex: false, finding: false });
+    // Ohne Hilfe verrät die Beschriftung die Gonosomen nicht.
+    assert.doesNotMatch(renderKaryoPractice(task, 0, false, true), />X ?[XY]?<|>X X Y</);
+    assert.match(renderKaryoPractice(task, 2, false, true), new RegExp(`>${sex.split('').join(' ')}<`));
+  }
+  for (let i = 0; i <= karyoSteps.length - 1; i += .25) {
+    const svg = renderKaryo('karyogram', i, true);
+    assert.equal(renderKaryo('karyogram', i, true), svg);
+    assert.doesNotMatch(svg, /NaN|undefined/);
+    assert.doesNotMatch(renderKaryo('karyogram', i, false), /<text/);
+  }
+  assert.match(renderKaryo('karyogram', karyoSteps.length - 1, true), />X Y</);
 });

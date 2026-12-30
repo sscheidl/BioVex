@@ -24,8 +24,8 @@ export const topics = [
   },
   {
     id: 'mitose-meiose', title: 'Mitose und Meiose', entry: 'src/division-main.ts', file: 'mitose-meiose.html',
-    description: 'Mitose und Meiose Schritt für Schritt im Vergleich. Eine Lernsimulation von BioVex.',
-    modules: [['mitosis', 'Mitose'], ['meiosis', 'Meiose'], ['compare', 'Vergleich']],
+    description: 'Mitose, Meiose, Meiosefehler und Karyogramm Schritt für Schritt. Eine Lernsimulation von BioVex.',
+    modules: [['mitosis', 'Mitose'], ['meiosis', 'Meiose'], ['error', 'Meiosefehler'], ['karyogram', 'Karyogramm'], ['karyoPractice', 'Üben'], ['compare', 'Vergleich']],
     footer: 'Ein Lernmodell zu Mitose und Meiose',
     identifier: 'de.biovex.mitose-meiose',
   },
