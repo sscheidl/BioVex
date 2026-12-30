@@ -9,6 +9,4 @@ Hier liegen die fertigen SCORM-1.2-Pakete für Mebis/Moodle, Stand **Version 0.3
 | Genetischer Code (Codesonne) | [BioVex-Genetischer-Code-SCORM12.zip](BioVex-Genetischer-Code-SCORM12.zip) |
 | Mitose und Meiose | [BioVex-Mitose-und-Meiose-SCORM12.zip](BioVex-Mitose-und-Meiose-SCORM12.zip) |
 
-Die Dateinamen bleiben gleich, damit Links auch nach einer neuen Version funktionieren. Die Pakete entstehen mit `npm run package` im Ordner `app` und werden bei jeder neuen Version hier ersetzt.
-
-`BioVex-Genetischer-Code-0.2.0-SCORM12.zip` ist der ältere Stand 0.2.0 und entfällt mit der nächsten Version.
+Der Ordner enthält immer nur die aktuelle Fassung. Die Dateinamen bleiben gleich, damit Links auch nach einer neuen Version funktionieren. `npm run package` im Ordner `app` schreibt die Pakete direkt hierher und ersetzt die vorherigen.

@@ -1,7 +1,7 @@
 // Erzeugt aus dist/index.html zwei Pakete ohne zusätzliche Abhängigkeiten:
 // 1. ein SCORM-1.2-Paket für Lernplattformen wie Mebis/Moodle
 // 2. ein Gesamt-ZIP mit der Offline-HTML, dem SCORM-Paket und einer Kurzanleitung
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import * as zlib from 'node:zlib';
 import { topics } from './topics.mjs';
 
@@ -114,5 +114,8 @@ const bundle = zip([[`${name}.html`, html], [`${name}-SCORM12.zip`, scormPackage
 
 await writeFile(new URL(`dist/${name}-SCORM12.zip`, app), scormPackage);
 await writeFile(new URL(`dist/${name}.zip`, app), bundle);
+// Der Ordner release/ enthält immer nur die aktuelle Fassung unter festem Namen.
+await mkdir(new URL('../release/', app), { recursive: true });
+await writeFile(new URL(`../release/BioVex-${topic.title.replaceAll(' ', '-')}-SCORM12.zip`, app), scormPackage);
 console.log(`dist/${name}.zip (${bundle.length} Bytes)\ndist/${name}-SCORM12.zip (${scormPackage.length} Bytes)`);
 }
