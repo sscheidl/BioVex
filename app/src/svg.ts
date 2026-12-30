@@ -158,6 +158,14 @@ const helicaseOutline = blob(44, 60, a => 1 + .06 * Math.sin(6 * a + .3) + .04 *
 export const helicase = () => path(helicaseOutline, 'fill="#f7d3df" fill-opacity=".85" stroke="#b9607f" stroke-width="2"')
   + stroke('M-6 -44C10 -24 10 24 -6 44M16 -40C28 -18 28 18 16 40', '#b9607f', 1.5, 'stroke-opacity=".4"')
   + stroke('M4 -50C18 -46 28 -36 34 -22', '#fff5f8', 3.5, 'stroke-opacity=".7"');
+const primaseOutline = blob(26, 22, a => 1 + .09 * Math.sin(4 * a + .6) + .05 * Math.sin(7 * a + 1.5));
+/** Primase als kleines grünes Protein. Ursprung: Mitte. */
+export const primase = () => path(primaseOutline, 'fill="#d4ebb5" fill-opacity=".9" stroke="#6a9a3a" stroke-width="2"')
+  + stroke('M-13 -6C-6 -14 5 -15 13 -8', '#f6fbee', 3, 'stroke-opacity=".75"');
+const topoOutline = blob(40, 46, a => 1 + .07 * Math.sin(3 * a + .9) + .05 * Math.sin(6 * a + .2));
+/** Topoisomerase als graublaues Protein, das den Doppelstrang vor der Gabel umgreift. Ursprung: Mitte. */
+export const topoisomerase = () => path(topoOutline, 'fill="#d5dbe8" fill-opacity=".8" stroke="#67769a" stroke-width="2"')
+  + stroke('M-22 -22C-10 -34 10 -34 24 -22', '#f4f6fb', 3.5, 'stroke-opacity=".75"');
 const ligaseOutline = blob(30, 25, a => 1 + .08 * Math.sin(5 * a + 1) + .05 * Math.sin(8 * a + .4));
 /** Ligase als kleines türkisfarbenes Protein. Ursprung: Mitte. */
 export const ligase = () => path(ligaseOutline, 'fill="#c4e8e1" fill-opacity=".88" stroke="#3f9488" stroke-width="2"')

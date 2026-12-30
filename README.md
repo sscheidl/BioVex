@@ -40,7 +40,7 @@ Die Simulation zeigt einen kurzen Ausschnitt eines eukaryotischen Vorgangs. RNA-
 
 ## Replikation
 
-Die Replikation verwendet dieselbe Beispielsequenz. Der Abschnitt **Überblick** zeigt das Prinzip ohne Enzyme: Der Doppelstrang öffnet sich, an beide Einzelstränge lagern sich passende Nukleotide an, und es entstehen zwei Doppelstränge aus je einem alten und einem neuen Strang. Der Abschnitt **Replikationsgabel** zeigt Helicase, zwei DNA-Polymerasen und Ligase. Am unteren Strang entsteht der neue Strang kontinuierlich, am oberen in drei Stücken, die die Ligase verknüpft. Primer, Primase, Topoisomerase und Einzelstrang-bindende Proteine sind ausgelassen.
+Die Replikation verwendet dieselbe Beispielsequenz. Der Abschnitt **Überblick** zeigt das Prinzip ohne Enzyme: Der Doppelstrang öffnet sich, an beide Einzelstränge lagern sich passende Nukleotide an, und es entstehen zwei Doppelstränge aus je einem alten und einem neuen Strang. Der Abschnitt **Replikationsgabel** zeigt Topoisomerase, Helicase, Primase, zwei DNA-Polymerasen und Ligase. Die Primase setzt RNA-Primer, die DNA-Polymerasen verlängern sie von 5′ nach 3′. Am unteren Strang wächst der Leitstrang kontinuierlich zur Gabel hin. Am oberen entsteht der Folgestrang von der Gabel weg in drei Okazaki-Fragmenten. Die Primer werden durch DNA ersetzt, die Ligase verknüpft die Fragmente schon, während die Gabel weiterwandert. Pfeile zeigen die Syntheserichtung und die Wanderrichtung der Gabel. Einzelstrang-bindende Proteine sind ausgelassen, und eine einzige Sorte DNA-Polymerase übernimmt auch das Ersetzen der Primer.
 
 ## Genetischer Code
 
