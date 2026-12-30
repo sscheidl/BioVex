@@ -26,6 +26,8 @@ Nachtrag zu v0.2.0 vom 30. Dezember 2026, geprüft unter Linux mit Node.js 22 un
 
 Nachtrag zum genetischen Code vom 30. Dezember 2026, gleiche Umgebung: `npm run check`, `npm run package` und alle 22 Tests aus `npm test` bestanden. Vier neue Modelltests prüfen Ableitung und Leseraster, alle 64 Codons der Codesonne und ihren Leseweg, die Wirkung jeder gezeigten Mutation und die Prüfung der Übungseingaben. In Chromium bestanden alle elf Browsertests. Der neue Test durchläuft Codesonne, Übung mit falscher Eingabe, drei Hilfen, drei gelösten Aufgaben und gezeigter Lösung sowie die Mutationen in einer nachgebauten Lernplattform bis zum Status `completed`. Die Übung wurde zusätzlich bei 1194 × 834 Bildpunkten angesehen. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad mit Bildschirmtastatur und ByCS/Mebis.
 
+Rückmeldung vom 30. Dezember 2026: Die Lehrkraft hat die Testpakete 0.2.0 in ByCS/Mebis geprüft. Der Test lief nach ihrer Rückmeldung gut. Einzelbefunde je Paket sind nicht dokumentiert.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.
