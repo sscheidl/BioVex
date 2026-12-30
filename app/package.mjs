@@ -60,7 +60,7 @@ function zip(entries) {
 }
 
 for (const topic of topics) {
-const name = `BioVex-${topic.title}-${version}`;
+const name = `BioVex-${topic.title.replaceAll(" ", "-")}-${version}`;
 const html = (await read(`dist/${topic.file}`)).toString('utf8');
 const sections = topic.modules.map(([, title]) => title).join(', ');
 const manifest = `<?xml version="1.0" encoding="UTF-8"?>

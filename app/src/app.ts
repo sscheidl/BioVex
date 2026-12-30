@@ -86,7 +86,10 @@ function finishIntro() {
   refresh();
 }
 
+let exercise: { redraw(): void } | null = null;
+
 function paint() {
+  if (exercise) return;
   const position = player.position;
   if (!intro && position !== scenePosition) {
     const floor = Math.floor(position);
@@ -145,6 +148,19 @@ function select(module: Module) {
     if (tab.dataset.module === current) tab.setAttribute('aria-current', 'page');
     else tab.removeAttribute('aria-current');
   }
+  // Ein Übungsabschnitt ersetzt Schritttext und Wiedergabe durch eigene Eingaben.
+  const practice = modules[current].practice;
+  const panel = element('practice');
+  panel.hidden = !practice;
+  panel.innerHTML = '';
+  document.querySelector<HTMLElement>('.lesson')!.hidden = Boolean(practice);
+  document.querySelector<HTMLElement>('.controls')!.hidden = Boolean(practice);
+  exercise = practice ? practice({
+    panel,
+    draw: svg => { scene.innerHTML = svg; },
+    labels: () => labels.checked,
+    progress: (done, total) => { element('progress-label').textContent = `Schritt ${done} von ${total}`; },
+  }) : null;
   scenePosition = description = -1;
   refresh();
 }
@@ -157,7 +173,7 @@ next.addEventListener('click', () => { finishIntro(); player.next(); refresh(); 
 previous.addEventListener('click', () => { finishIntro(); player.previous(); refresh(); });
 element('reset').addEventListener('click', () => { finishIntro(); player.reset(); refresh(); });
 timeline.addEventListener('input', () => { finishIntro(); player.jump(Number(timeline.value)); refresh(); });
-labels.addEventListener('change', () => { scenePosition = -1; drawIntro(); refresh(); });
+labels.addEventListener('change', () => { scenePosition = -1; drawIntro(); exercise?.redraw(); refresh(); });
 skip.addEventListener('click', finishIntro);
 element('intro-replay').hidden = !topic.intro;
 element('intro-replay').addEventListener('click', startIntro);
@@ -186,7 +202,7 @@ fullscreen.addEventListener('click', async () => {
 document.addEventListener('fullscreenchange', () => setExpanded(Boolean(document.fullscreenElement)));
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && document.body.classList.contains('expanded') && !document.fullscreenElement) setExpanded(false);
-  if ((event.target as HTMLElement).closest('button, input, select') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (exercise || (event.target as HTMLElement).closest('button, input, select') || event.altKey || event.ctrlKey || event.metaKey) return;
   if (intro && ['Escape', 'Enter', ' ', 'ArrowLeft', 'ArrowRight'].includes(event.key)) {
     finishIntro();
     event.preventDefault();

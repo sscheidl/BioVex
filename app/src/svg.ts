@@ -28,7 +28,7 @@ export const BASE = 28;
 export const AMINO_Y = -148;
 const HALF = 7.5;
 
-const baseColors: Record<Base, readonly [string, string]> = {
+export const baseColors: Record<Base, readonly [string, string]> = {
   A: ['#f5937c', '#d8453a'],
   T: ['#62b98b', '#2d8a5b'],
   U: ['#c6e39f', '#7cb556'],

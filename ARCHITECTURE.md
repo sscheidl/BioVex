@@ -9,6 +9,7 @@
 | `app/src/scenes.ts` | Positionierung der SVG-Objekte und Interpolation zwischen benachbarten Zuständen |
 | `app/src/app.ts` | DOM, Eingaben, Ansicht und Bildtakt für ein Thema (`Topic` aus `topic.ts`) |
 | `app/src/main.ts`, `app/src/replication-main.ts` | Einstieg je Thema: Proteinbiosynthese und Replikation |
+| `app/src/code.ts` | Genetischer Code: Codesonne, Schritte, Übungsabschnitt mit Prüfung und Hilfen, Mutationen |
 | `app/src/replication.ts` | Fachzustände, Texte und Zeichnung der Replikation |
 | `app/topics.mjs` | Liste der Themen für Build und Paket: Titel, Abschnitte, Einstieg, SCORM-Kennung |
 
@@ -21,6 +22,8 @@ Die Transkription beginnt mit der Doppelhelix (`twist` = 1). `helixScene()` proj
 Standardmäßig hält die Wiedergabe nach jedem Schritt an. Erst mit „Automatisch abspielen“ folgen die Haltepunkte nacheinander bis zum Ende des Abschnitts. Bei pausierter Wiedergabe steht auch die Bildposition. Der Fortschrittsregler setzt einen stabilen Haltepunkt direkt. Modulwechsel und Neustart setzen den Zeitgeber zurück. Bei reduzierter Bewegung springt die Darstellung direkt zu den Haltepunkten.
 
 Die Replikation beschreibt jeden Haltepunkt als Zustand: Stand der Gabel, vorhandene Basen beider neuen Stränge, offene Lücken und anwesende Enzyme. Die Szene leitet daraus alles ab. Neue Nukleotide kommen innerhalb eines Übergangs nacheinander an, am kontinuierlichen Strang zur Gabel hin, am diskontinuierlichen von ihr weg. Wandert die Gabel im selben Übergang, öffnet sie sich zuerst.
+
+Ein Abschnitt kann statt der Schrittsteuerung ein Übungsfeld mitbringen (`practice` in `ModuleInfo`). `app.ts` blendet dann Schritttext und Wiedergabe aus und übergibt Zeichenfläche und Eingabebereich. Der Übungsabschnitt meldet gelöste Aufgaben über die Fortschrittsanzeige, die auch die SCORM-Anbindung liest.
 
 `build.mjs` erzeugt aus `index.html` als Vorlage je Thema eine HTML-Datei und tauscht dabei Titel, Reiter und Fußzeile. `package.mjs` packt je Thema ein SCORM-Paket. Die SCORM-Anbindung liest die Abschnitte aus den Reitern der Seite.
 

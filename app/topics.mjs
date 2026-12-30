@@ -15,4 +15,11 @@ export const topics = [
     footer: 'Ein Lernmodell zur Replikation der DNA',
     identifier: 'de.biovex.replikation',
   },
+  {
+    id: 'genetischer-code', title: 'Genetischer Code', entry: 'src/code-main.ts', file: 'genetischer-code.html',
+    description: 'Der genetische Triplett-Code mit Codesonne, Übungen und Mutationen. Eine Lernsimulation von BioVex.',
+    modules: [['sun', 'Codesonne'], ['practice', 'Üben'], ['mutations', 'Mutationen']],
+    footer: 'Ein Lernmodell zum genetischen Code',
+    identifier: 'de.biovex.genetischer-code',
+  },
 ];
