@@ -36,7 +36,6 @@ button:not(:disabled):hover { background-color: #edf4f1; }
   border-bottom: 1px solid var(--border);
 }
 .brand { display: flex; gap: 11px; align-items: center; font-size: 1.24rem; font-weight: 760; line-height: 1; letter-spacing: -.025em; }
-.brand small { display: block; color: var(--muted); font-size: .64rem; letter-spacing: .16em; margin-top: 6px; }
 .mark { width: 40px; height: 40px; fill: #20443d; flex: none; }
 .mark path { fill: none; stroke: #cef1e3; stroke-width: 2; stroke-linecap: round; }
 .grade { justify-self: end; color: var(--muted); font-size: .86rem; white-space: nowrap; }
@@ -72,6 +71,9 @@ h1 { font-size: clamp(1.7rem, 3.3vw, 2.85rem); font-weight: 730; line-height: 1.
 #scene .end-label { font-size: 18px; font-weight: 700; fill: #3d2c78; }
 #scene .base-letter { font-size: 12px; font-weight: 700; }
 #scene .acid-letter { font-size: 13px; font-weight: 700; }
+#scene .bond-flash { animation: bond-flash .42s ease-in-out 3; }
+@keyframes bond-flash { 50% { opacity: .15; } }
+@media (prefers-reduced-motion: reduce) { #scene .bond-flash { animation: none; } }
 #scene .intro-title { fill: #c8202c; font-weight: 700; font-size: 28px; }
 #scene .intro-detail { fill: #232323; font-weight: 600; font-size: 17px; }
 #scene .intro-title, #scene .intro-detail, #scene .intro-labels text { paint-order: stroke; stroke: rgba(255, 255, 255, .88); stroke-width: 5px; stroke-linejoin: round; }

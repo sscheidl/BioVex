@@ -52,7 +52,7 @@ async function open(page, setup = {}) {
   return { errors, value, log, reach, close };
 }
 
-const ends = [['Überblick', 4], ['Transkription', 19], ['Translation', 18]];
+const ends = [['Überblick', 4], ['Transkription', 20], ['Translation', 18]];
 
 test('SCORM: Status, Fortsetzen und Abschluss', async ({ page }) => {
   const lms = await open(page);

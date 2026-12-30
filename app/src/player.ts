@@ -8,6 +8,8 @@ export class Player {
   speed = 1;
   /** Dauer eines Übergangs bei Tempo 1× in Millisekunden. */
   duration = 570;
+  /** Optionaler Zeitfaktor je Übergang: `pace[i]` verlängert den Übergang von Schritt i nach i + 1. */
+  pace: readonly number[] = [];
   private dwell = 0;
   private single = false;
 
@@ -55,7 +57,8 @@ export class Player {
       this.dwell = 0;
     }
     const remaining = this.target - this.position;
-    const amount = milliseconds * this.speed / this.duration;
+    const from = remaining > 0 ? Math.floor(this.position) : Math.ceil(this.position) - 1;
+    const amount = milliseconds * this.speed / (this.duration * (this.pace[from] ?? 1));
     if (this.reducedMotion || Math.abs(remaining) <= amount) this.arrive();
     else this.position += Math.sign(remaining) * amount;
   }

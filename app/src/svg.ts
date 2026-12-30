@@ -8,8 +8,8 @@ const n = (value: number) => Math.round(value * 100) / 100;
 export const group = (body: string, x = 0, y = 0, scale = 1, opacity = 1) =>
   opacity > 0 ? `<g transform="translate(${n(x)} ${n(y)}) scale(${scale})" opacity="${n(opacity)}">${body}</g>` : '';
 export const path = (d: string, attributes = '') => `<path d="${d}" ${attributes}/>`;
-export const stroke = (d: string, color: string, width: number, extra = '') =>
-  path(d, `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}`);
+export const stroke = (d: string, color: string, width: number, extra = '', cap = 'round') =>
+  path(d, `fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="${cap}" stroke-linejoin="round" ${extra}`);
 export const line = (points: readonly Point[]) => points.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join(' ');
 export const text = (value: string, x: number, y: number, kind = 'label', anchor = 'middle') =>
   `<text class="${kind}" x="${n(x)}" y="${n(y)}" text-anchor="${anchor}">${value}</text>`;
@@ -75,11 +75,12 @@ const bands = {
   rna: ['#3d2c78', '#7d64bb'],
 } as const;
 export type Band = keyof typeof bands;
-export function backbone(d: string, kind: Band, width: number) {
+/** `cap` = 'butt' lässt Teilstücke nahtlos aneinander anschließen. */
+export function backbone(d: string, kind: Band, width: number, cap = 'round') {
   const [outline, fill] = bands[kind];
-  return stroke(d, outline, width + 2.6)
-    + stroke(d, fill, width)
-    + stroke(d, '#fff', Math.max(1, width * .22), 'stroke-opacity=".35"');
+  return stroke(d, outline, width + 2.6, '', cap)
+    + stroke(d, fill, width, '', cap)
+    + stroke(d, '#fff', Math.max(1, width * .22), 'stroke-opacity=".35"', cap);
 }
 /** `reach` verlängert das Rückgrat über die letzte Base hinaus, ohne eine weitere Base zu zeichnen. */
 export function strand(bases: readonly Base[], points: readonly Point[], kind: Band, direction = 1, scale = 1, letters = true, smooth = false, reach?: Point) {
@@ -186,14 +187,26 @@ const aminoShapes: Partial<Record<AminoAcid, string>> = {
   Phe: '<rect x="-20" y="-14" width="40" height="28" rx="9" fill="#f6a58f" stroke="#cf5236"',
   Glu: '<circle r="16" fill="#a8d0ea" stroke="#4f93bf"',
 };
-export function amino(acid: AminoAcid, x: number, y: number, letters = true) {
+export function amino(acid: AminoAcid, x: number, y: number, letters = true, scale = 1) {
   const shape = aminoShapes[acid] ?? '<path d="M0 -17C12 -17 16 -4 10 8C6 16 -6 16 -10 8C-16 -4 -12 -17 0 -17Z" fill="#d8bc98" stroke="#9a7a52"';
   return group(`${shape} stroke-width="1.6"/>`
-    + (letters ? text(acid, 0, 4.5, 'acid-letter') : ''), x, y);
+    + (letters ? text(acid, 0, 4.5, 'acid-letter') : ''), x, y, scale);
 }
-export function peptide(acids: readonly AminoAcid[], points: readonly Point[], letters = true) {
-  return (points.length > 1 ? stroke(line(points), '#8e9096', 3.5) : '')
-    + points.map(([x, y], i) => amino(acids[i], x, y, letters)).join('');
+/** Leuchtender Saum, der eine gerade geknüpfte Peptidbindung hervorhebt. */
+export const bondGlow = (from: Point, to: Point, extra = '') =>
+  `<g ${extra}>${stroke(line([from, to]), '#ffb703', 20, 'stroke-opacity=".35"') + stroke(line([from, to]), '#ffe066', 11)}</g>`;
+/** Kleiner Lichtstern in der Mitte einer neuen Peptidbindung. */
+export function spark([x, y]: Point, extra = '') {
+  const rays = Array.from({ length: 8 }, (_, k) => {
+    const a = Math.PI * k / 4;
+    const r = k % 2 ? 7 : 13;
+    return `M${n(x + Math.cos(a) * 3)} ${n(y + Math.sin(a) * 3)}L${n(x + Math.cos(a) * r)} ${n(y + Math.sin(a) * r)}`;
+  }).join('');
+  return `<g ${extra}>${stroke(rays, '#f59f00', 4.2) + stroke(rays, '#fff3bf', 1.8)}</g>`;
+}
+export function peptide(acids: readonly AminoAcid[], points: readonly Point[], letters = true, scale = 1, glow?: string) {
+  return (glow ?? '') + (points.length > 1 ? stroke(line(points), '#8e9096', 3.5) : '')
+    + points.map(([x, y], i) => amino(acids[i], x, y, letters, scale)).join('');
 }
 export const nucleus = () => path('M-34 -35H430C522 -35 567 33 560 112C552 196 511 228 528 305C545 368 500 447 431 485H-34Z',
   'fill="url(#nucleus)" stroke="#b8a3d8" stroke-width="12"')
@@ -201,6 +214,8 @@ export const nucleus = () => path('M-34 -35H430C522 -35 567 33 560 112C552 196 5
 export const pore = () => path('M-18 -26C-3 -32 18 -28 23 -20L19 -11H-17ZM-18 25C-3 31 18 27 23 19L19 10H-17Z',
   'fill="url(#pore)" stroke="#7f68a8" stroke-width="2"')
   + stroke('M-18 -11H20M-18 10H20', '#fff', 4);
-/** Freisetzungsfaktor in Größe einer tRNA. Ursprung: Unterkante. */
-export const releaseFactor = () => path('M-26 0C-30 -30 -14 -46 -22 -70C-30 -98 -8 -118 10 -112C32 -106 36 -82 24 -66C14 -50 30 -28 26 0Z',
-  'fill="#f0d5a8" stroke="#b9874f" stroke-width="2"');
+const releaseOutline = blob(30, 58, a => 1 + .07 * Math.sin(4 * a + .4) + .05 * Math.sin(7 * a + 2.1) - .12 * Math.max(0, Math.sin(a)) ** 3);
+/** Freisetzungsfaktor als Protein in Größe einer tRNA, gezeichnet wie die RNA-Polymerase. Ursprung: Unterkante. */
+export const releaseFactor = () => group(path(releaseOutline, 'fill="#f0d5a8" stroke="#b9874f" stroke-width="2"')
+  + stroke('M-18 -26C-4 -18 8 -22 20 -34M-14 22C0 12 10 16 18 6', '#b9874f', 1.4, 'stroke-opacity=".45"')
+  + stroke('M-20 -40C-16 -52 -6 -58 4 -58', '#fff7ea', 3.5, 'stroke-opacity=".6"'), 0, -56);

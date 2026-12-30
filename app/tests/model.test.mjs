@@ -24,8 +24,8 @@ test('DNA-Basenpaarung und gegenläufige Vorlage', () => {
 test('Die 3′→5′ gelesene DNA ergibt RNA in 5′→3′-Richtung', () => {
   assert.equal(transcribe([...'ATGC']).join(''), 'UACG');
   assert.equal(transcript.join(''), 'AUGGCUUUCGA AUAA'.replaceAll(' ', ''));
-  assert.deepEqual(transcriptionSteps.slice(4, -1).map(s => s.made), Array.from({ length: 15 }, (_, i) => i + 1));
-  assert.deepEqual(transcriptionSteps.slice(4, -1).map(s => s.enzyme), Array.from({ length: 15 }, (_, i) => i));
+  assert.deepEqual(transcriptionSteps.slice(5, -1).map(s => s.made), Array.from({ length: 15 }, (_, i) => i + 1));
+  assert.deepEqual(transcriptionSteps.slice(5, -1).map(s => s.enzyme), Array.from({ length: 15 }, (_, i) => i));
   assert.equal(transcriptionSteps.at(-1).open, -1);
   assert.equal(transcriptionSteps.at(-1).released, true);
 });
@@ -170,11 +170,58 @@ test('Automatisches Abspielen hält am Ende und ist reproduzierbar', () => {
 test('Der Einbau eines RNA-Nukleotids endet ohne Sprung im nächsten Zustand', () => {
   const backbone = svg => [...svg.matchAll(/<path d="([^"]+)" fill="none" stroke="#3d2c78"/g)].map(m => m[1]).join(' ');
   const numbers = d => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
-  for (let step = 5; step < transcriptionSteps.length - 1; step += 1) {
+  for (let step = 6; step < transcriptionSteps.length - 1; step += 1) {
     const before = numbers(backbone(renderScene('transcription', step - 1e-6, true)));
     const after = numbers(backbone(renderScene('transcription', step, true)));
     assert.equal(before.length, after.length, `Schritt ${step}`);
     assert.ok(before.every((value, i) => Math.abs(value - after[i]) < .05), `Schritt ${step}`);
+  }
+});
+
+test('Die Doppelhelix entwindet sich zur Strickleiter, bevor die Polymerase bindet', () => {
+  assert.deepEqual(transcriptionSteps.map(s => s.twist), [1, ...Array(transcriptionSteps.length - 1).fill(0)]);
+  assert.equal(transcriptionSteps[0].attached, false);
+  assert.equal(transcriptionSteps[1].attached, false);
+  assert.equal(transcriptionSteps[2].attached, true);
+  assert.ok(modules.transcription.pace[0] > 1);
+  // Im Helixzustand liegt jeder Strang abwechselnd vorn und hinten. Die vorderen Abschnitte kommen als eigene Pfade hinzu.
+  const coding = svg => (svg.match(/stroke="#c9b7e0"/g) ?? []).length;
+  assert.ok(coding(renderScene('transcription', 0, true)) > coding(renderScene('transcription', 1, true)));
+  assert.match(renderScene('transcription', 0, true), /DNA-Doppelhelix/);
+  assert.doesNotMatch(renderScene('transcription', 1, true), /DNA-Doppelhelix/);
+});
+
+test('Die entstehende RNA heißt mRNA', () => {
+  assert.match(renderScene('transcription', 12, true), />Wachsende mRNA</);
+  assert.match(renderScene('transcription', transcriptionSteps.length - 1, true), />mRNA</);
+});
+
+test('Ein langsamer Übergang braucht entsprechend mehr Zeit', () => {
+  const player = new Player(3);
+  player.pace = [4];
+  player.next();
+  player.tick(570);
+  assert.ok(Math.abs(player.position - .25) < 1e-9);
+  player.tick(3 * 570);
+  assert.equal(player.step, 1);
+  player.next();
+  player.tick(570);
+  assert.equal(player.step, 2);
+  player.previous();
+  player.tick(570);
+  assert.equal(player.step, 1);
+  player.previous();
+  player.tick(570);
+  assert.ok(Math.abs(player.position - .75) < 1e-9);
+});
+
+test('Eine neue Peptidbindung leuchtet auf', () => {
+  const bondSteps = translationSteps.map((s, i) => [s, i]).filter(([s]) => s.acceptor >= 0 && s.anchor === s.acceptor).map(([, i]) => i);
+  assert.equal(bondSteps.length, frame.peptide.length - 1);
+  for (const step of bondSteps) {
+    assert.match(renderScene('translation', step, true), /class="bond-flash"/);
+    assert.doesNotMatch(renderScene('translation', step - 1, true), /bond-flash/);
+    assert.ok(modules.translation.pace[step - 1] > 1);
   }
 });
 

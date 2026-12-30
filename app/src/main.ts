@@ -18,6 +18,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)');
 let current: Module = 'overview';
 const player = new Player(modules[current].steps.length - 1, motion.matches);
 player.duration = modules[current].duration;
+player.pace = modules[current].pace;
 let scenePosition = -1;
 let description = -1;
 let requested = 0;
@@ -127,6 +128,7 @@ function select(module: Module) {
   current = module;
   player.reset(modules[current].steps.length - 1);
   player.duration = modules[current].duration;
+  player.pace = modules[current].pace;
   timeline.max = String(player.last);
   element('module-name').textContent = modules[current].name;
   element('model-note').textContent = modules[current].note;

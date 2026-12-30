@@ -1,7 +1,7 @@
 import { anticodon3to5, coding, frame, template, transcript, type AminoAcid, type Base } from './biology';
 import { transcriptionSteps, translationSteps, type Module, type Transcription, type Translation } from './steps';
 import {
-  AMINO_Y, BASE, amino, backbone, baseTile, defs, group, helix, largeRibosome, leader, line, mix, move,
+  AMINO_Y, BASE, amino, backbone, bondGlow, spark, baseTile, defs, group, helix, largeRibosome, leader, line, mix, move,
   nucleotide, nucleus, path, peptide, polymerase, pore, releaseFactor, smallRibosome, strand, sugarPhosphate,
   text, trna, type Point,
 } from './svg';
@@ -26,7 +26,72 @@ const OPEN_DOWN = 46;
 const PAIRED = BOTTOM + OPEN_DOWN - 2 * BASE;
 const LIFTED = 70;
 
+const AXIS = TOP + BASE;
+const MIDDLE = (txX(0) + txX(coding.length - 1)) / 2;
+/** Radius, Stauchung und Basenpaare je Windung der Doppelhelix im Ausgangszustand. */
+const HELIX_RADIUS = 40;
+const HELIX_SQUEEZE = .74;
+const PER_TURN = 7.5;
+
+/**
+ * DNA zwischen Doppelhelix (`twist` = 1) und Strickleiter (`twist` = 0). Die Helix ist rechtsgängig und dreht sich
+ * um die Mitte des Ausschnitts auf. Jede Base zeigt vom Rückgrat zur Achse und wird mit der Drehung verkürzt.
+ * Bei `twist` = 0 fällt die Zeichnung mit der Strickleiter der folgenden Schritte zusammen.
+ */
+function helixScene(twist: number, labels: boolean) {
+  const radius = mix(BASE, HELIX_RADIUS, twist);
+  const squeeze = mix(1, HELIX_SQUEEZE, twist);
+  const x = (s: number) => MIDDLE + (txX(s) - MIDDLE) * squeeze;
+  const angle = (s: number) => twist * 2 * Math.PI * (s - (coding.length - 1) / 2) / PER_TURN;
+  // Oberer Strang: Höhe über der Achse r·cos θ, Tiefe r·sin θ (positiv = vorn). Der untere Strang liegt gegenüber.
+  const y = (s: number, side: number) => AXIS - side * radius * Math.cos(angle(s));
+  const front = (s: number, side: number) => side * Math.sin(angle(s)) > 0;
+  const overhang = 16 / 57;
+  const samples = range(Math.round((coding.length - 1 + 2 * overhang) * 20) + 1).map(k => -overhang + k / 20);
+  const course = (side: number) => samples.map((s): Point => [x(s), y(s, side)]);
+  // Wie in der Strickleiter liegen die Rückgrate über den Basenwurzeln. Die vorderen Abschnitte werden mit geraden
+  // Enden noch einmal darüber gezeichnet, damit sich keine Naht zeigt, wo ein Strang von hinten nach vorn wechselt.
+  const frontRuns = (side: number, kind: 'coding' | 'template') => {
+    let d = '';
+    let points: Point[] = [];
+    samples.forEach((s, k) => {
+      const inFront = front(s, side);
+      if (inFront) points.push([x(s), y(s, side)]);
+      if (points.length && (!inFront || k === samples.length - 1)) {
+        if (!inFront) points.push([x(s), y(s, side)]);
+        d += backbone(line(points), kind, 9, 'butt');
+        points = [];
+      }
+    });
+    return d;
+  };
+  const scale = (s: number) => radius / BASE * Math.cos(angle(s));
+  const tiles = (bases: readonly Base[], side: number) => bases.map((base, i) =>
+    baseTile(base, x(i), y(i, side), side * scale(i), 1, false)).join('');
+  // Die Buchstaben erscheinen erst, wenn die Basen fast waagerecht stehen.
+  const letters = labels ? group([...coding.map((base, i) => text(base, x(i), y(i, 1) + scale(i) * BASE * .45 + 4.5, 'base-letter')),
+    ...template.map((base, i) => text(base, x(i), y(i, -1) - scale(i) * BASE * .45 + 4.5, 'base-letter'))].join(''), 0, 0, 1, 1 - phase(twist, 0, .3)) : '';
+
+  let artwork = tiles(template, -1) + tiles(coding, 1) + letters
+    + backbone(line(course(1)), 'coding', 9) + backbone(line(course(-1)), 'template', 9)
+    + frontRuns(-1, 'template') + frontRuns(1, 'coding');
+  if (labels) {
+    const last = coding.length - 1;
+    const turn = Math.cos(angle(last));
+    const names = clamp((Math.abs(turn) - .5) / .35);
+    artwork += text('5′', x(0) - 40 * squeeze, y(0, 1) + 6, 'end-label') + text('3′', x(last) + 40 * squeeze, y(last, 1) + 6, 'end-label')
+      + text('3′', x(0) - 40 * squeeze, y(0, -1) + 6, 'end-label') + text('5′', x(last) + 40 * squeeze, y(last, -1) + 6, 'end-label')
+      // Die Strangnamen begleiten das rechte Strangende und blenden aus, während es sich durch die Achse dreht.
+      + group(text('Nicht-codogener Strang', MIDDLE + 435 * squeeze, y(last, 1) + (turn > 0 ? -26 : 40), 'label', 'end'), 0, 0, 1, names)
+      + group(text('Codogener Strang', MIDDLE + 435 * squeeze, y(last, -1) + (turn > 0 ? 66 : -26), 'label', 'end'), 0, 0, 1, names)
+      + group(text('DNA-Doppelhelix', MIDDLE, AXIS - radius - 62, 'label'), 0, 0, 1, phase(twist, .4, 1));
+  }
+  return artwork;
+}
+
 function transcribeScene(a: Transcription, b: Transcription, t: number, labels: boolean) {
+  const twist = mix(a.twist, b.twist, t);
+  if (twist > 0) return helixScene(twist, labels);
   const open = (i: number) => mix(bubble(i, a.open), bubble(i, b.open), t);
   const top = coding.map((_, i): Point => [txX(i), TOP - OPEN_UP * open(i)]);
   const bottom = coding.map((_, i): Point => [txX(i), BOTTOM + OPEN_DOWN * open(i)]);
@@ -86,7 +151,7 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
       const firstY = ends[0][1];
       // Der Name erscheint erst, wenn sich die RNA über den nicht-codogenen Strang gehoben hat.
       artwork += group(text('5′', 86, firstY + 6, 'end-label') + text('3′', lastX + 28, lastY + 6, 'end-label'), 0, 0, 1, rnaOpacity)
-        + group(text((t < .5 ? a : b).released ? 'RNA' : 'Wachsende RNA', 151, firstY - 24, 'label', 'start'), 0, 0, 1, rnaOpacity * clamp((150 - firstY) / 40));
+        + group(text((t < .5 ? a : b).released ? 'mRNA' : 'Wachsende mRNA', 151, firstY - 24, 'label', 'start'), 0, 0, 1, rnaOpacity * clamp((150 - firstY) / 40));
     }
     if (showFree > 0) artwork += group(text('Freie RNA-Nukleotide', 885, 410, 'minor'), 0, 0, 1, showFree);
   }
@@ -96,6 +161,10 @@ function transcribeScene(a: Transcription, b: Transcription, t: number, labels: 
 // ---------------------------------------------------------------- Translation
 
 const codonX = (i: number) => 270 + 165 * i;
+/** Aminosäuren der Translation etwas größer als im Überblick, damit sie im Unterricht gut lesbar bleiben. */
+const ACID = 1.25;
+/** Zustand direkt nach dem Knüpfen einer Peptidbindung: Die Kette hängt schon an der neuen tRNA. */
+const bonded = (s: Translation) => s.acceptor >= 0 && s.anchor === s.acceptor;
 const M = 292;
 /** Höhe der Anticodon-Wurzel einer gebundenen tRNA. */
 const SEAT = M - 2 * BASE;
@@ -105,10 +174,10 @@ function carrier(s: Translation, i: number): { point: Point; opacity: number } {
   return { point: [codonX(i) + 60, SEAT - 110], opacity: 0 };
 }
 const chainPoint = (s: Translation, i: number): Point => {
-  if (s.released) return [300 + i * 54, 74 - (i % 2) * 16];
+  if (s.released) return [280 + i * 70, 74 - (i % 2) * 18];
   const anchor = codonX(Math.max(s.anchor, 0));
   const distance = s.length - 1 - i;
-  return [anchor + distance * 40, SEAT + AMINO_Y - distance * 20];
+  return [anchor + distance * 68, SEAT + AMINO_Y - distance * 12];
 };
 function translateScene(a: Translation, b: Translation, t: number, labels: boolean) {
   const at = (fn: (s: Translation) => number) => mix(fn(a), fn(b), t);
@@ -143,11 +212,17 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
     const loaded = (s: Translation) => s.acceptor === i && s.anchor !== i;
     artwork += group(trna(anticodon3to5(frame.codons[i]), 1, labels), ...point, 1, opacity);
     if (a.length === b.length || i !== common) {
-      artwork += group(amino(frame.peptide[i], 0, AMINO_Y, labels), ...point, 1, visible(loaded(a), loaded(b), t) * opacity);
+      artwork += group(amino(frame.peptide[i], 0, AMINO_Y, labels, ACID), ...point, 1, visible(loaded(a), loaded(b), t) * opacity);
     }
   }
   const points = range(common).map(i => move(chainPoint(a, i), chainPoint(b, i), t));
-  artwork += peptide(frame.peptide, points, labels);
+  // Die neue Peptidbindung leuchtet beim Knüpfen auf. Am Haltepunkt blinkt sie per CSS noch dreimal und klingt beim
+  // nächsten Übergang aus. Ohne Animation bleibt nur der Saum, deshalb ist der Zustand auch im Standbild erkennbar.
+  const glowing = a.length === b.length ? visible(bonded(a), bonded(b), t) : 0;
+  const flashing = t === 0 ? 'class="bond-flash"' : '';
+  const newBond = glowing > 0 && common > 1 ? [points[common - 2], points[common - 1]] as const : null;
+  artwork += peptide(frame.peptide, points, labels, ACID, newBond ? group(bondGlow(...newBond, flashing), 0, 0, 1, glowing) : '');
+  if (newBond) artwork += group(spark(move(...newBond, .5), flashing), 0, 0, 1, glowing);
   if (a.length !== b.length) {
     const target = a.length > b.length ? a : b;
     const source = a.length > b.length ? b : a;
@@ -155,8 +230,14 @@ function translateScene(a: Translation, b: Translation, t: number, labels: boole
     const position = carrier(source, common).point;
     const p = move([position[0], position[1] + AMINO_Y], chainPoint(target, common), amount);
     const priorLoaded = source.acceptor === common;
-    if (common) artwork += group(path(line([points[common - 1], p]), 'fill="none" stroke="#8e9096" stroke-width="3.5"'), 0, 0, 1, amount);
-    artwork += group(amino(frame.peptide[common], ...p, labels), 0, 0, 1, priorLoaded ? 1 : amount);
+    // Die Bindung entsteht erst, wenn die Kette an der neuen Aminosäure ankommt, und blitzt dabei auf.
+    const flash = phase(amount, .82, 1);
+    if (common) {
+      artwork += group(bondGlow(points[common - 1], p), 0, 0, 1, flash)
+        + group(path(line([points[common - 1], p]), 'fill="none" stroke="#8e9096" stroke-width="3.5"'), 0, 0, 1, amount);
+    }
+    artwork += group(amino(frame.peptide[common], ...p, labels, ACID), 0, 0, 1, priorLoaded ? 1 : amount);
+    if (common) artwork += group(spark(move(points[common - 1], p, .5)), 0, 0, 1, flash);
   }
   artwork += group(releaseFactor(), stopX + 50 * (1 - releasing), M - BASE - 8 - 110 * (1 - releasing), 1, releasing);
 

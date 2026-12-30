@@ -1,6 +1,6 @@
-# BioVex · Proteinbiosynthese v0.1.0
+# BioVex · Proteinbiosynthese v0.1.1
 
-Eine interaktive Lernsimulation von TAUREON für die 9. Klasse am bayerischen Gymnasium. Sie zeigt den Weg von der DNA im Zellkern über die Transkription und den mRNA-Export bis zur Aminosäurekette am Ribosom.
+Eine interaktive Lernsimulation für die 9. Klasse am bayerischen Gymnasium. Sie zeigt den Weg von der DNA im Zellkern über die Transkription und den mRNA-Export bis zur Aminosäurekette am Ribosom.
 
 ## Im Unterricht öffnen
 
