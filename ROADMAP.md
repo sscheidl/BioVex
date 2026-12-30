@@ -22,6 +22,12 @@
 - Viertes Thema: Mitose und Meiose mit Vergleich.
 - Fertige SCORM-Pakete im Ordner `release/`.
 
+## v0.4.0
+
+- Zytogenetik im Thema Mitose und Meiose: Meiosefehler bis zur Trisomie 21, Karyogramm des Menschen, Übung zur Auswertung von Karyogrammen.
+
+Noch offen aus dem Lehrplan der 9. Klasse (Lernbereich 3): Genwirkkette, Bakterienchromosom und Plasmid, Einbau von Fremd-DNA (Gentechnik), reproduktionsmedizinische Diagnostik.
+
 ## Nach der Unterrichtserprobung
 
 1. Beobachtungen aus dem Unterricht und Rückmeldungen zur Bedienung auf echten iPads einarbeiten.

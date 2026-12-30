@@ -1,4 +1,4 @@
-# BioVex v0.3.0 · Proteinbiosynthese, Replikation, genetischer Code, Mitose und Meiose
+# BioVex v0.4.0 · Proteinbiosynthese, Replikation, genetischer Code, Mitose und Meiose
 
 Eine interaktive Lernsimulation für die 9. Klasse am bayerischen Gymnasium. Sie zeigt den Weg von der DNA im Zellkern über die Transkription und den mRNA-Export bis zur Aminosäurekette am Ribosom.
 
@@ -48,7 +48,7 @@ Die Replikation verwendet dieselbe Beispielsequenz. Der Abschnitt **Überblick**
 
 ## Mitose und Meiose
 
-Die Modellzelle hat vier Chromosomen (2n = 4): ein langes und ein kurzes Paar, je ein Chromosom von der Mutter (rot) und vom Vater (blau). **Mitose** zeigt Interphase mit Verdopplung der DNA, Prophase, Metaphase, Anaphase, Telophase und zwei erbgleiche Tochterzellen. **Meiose** zeigt die Paarung und Trennung der homologen Chromosomen in der 1. Reifeteilung und die Trennung der Chromatiden in der 2. Reifeteilung bis zu vier Keimzellen mit neu gemischten Chromosomen. **Vergleich** lässt beide Teilungen verkleinert nebeneinander ablaufen. Crossing-over ist ausgelassen.
+Die Modellzelle hat vier Chromosomen (2n = 4): ein langes und ein kurzes Paar, je ein Chromosom von der Mutter (rot) und vom Vater (blau). **Mitose** zeigt Interphase mit Verdopplung der DNA, Prophase, Metaphase, Anaphase, Telophase und zwei erbgleiche Tochterzellen. **Meiose** zeigt die Paarung und Trennung der homologen Chromosomen in der 1. Reifeteilung und die Trennung der Chromatiden in der 2. Reifeteilung bis zu vier Keimzellen mit neu gemischten Chromosomen. **Meiosefehler** zeigt, wie sich ein Chromosomenpaar in der 1. Reifeteilung nicht trennt, welche Keimzellen daraus entstehen und wie nach der Befruchtung eine Trisomie vorliegt. Das kurze Paar steht dabei für das Chromosomenpaar 21. **Karyogramm** ordnet die 46 Chromosomen des Menschen und zeigt homologe Chromosomen, Autosomen und Gonosomen (XX, XY). In **Üben** werten die Lernenden sechs Karyogramme aus: Anzahl, Gonosomen und Befund, mit drei gestuften Hilfen und Lösung. Drei gelöste Aufgaben schließen den Abschnitt für die Lernplattform ab. **Vergleich** lässt Mitose und Meiose verkleinert nebeneinander ablaufen. Crossing-over ist ausgelassen.
 
 - [Gestaltungsrichtlinien](STYLE_GUIDE.md)
 - [Architektur](ARCHITECTURE.md)

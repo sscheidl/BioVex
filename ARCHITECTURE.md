@@ -11,6 +11,7 @@
 | `app/src/main.ts`, `app/src/replication-main.ts` | Einstieg je Thema: Proteinbiosynthese und Replikation |
 | `app/src/code.ts` | Genetischer Code: Codesonne, Schritte, Übungsabschnitt mit Prüfung und Hilfen, Mutationen |
 | `app/src/division.ts` | Mitose und Meiose: Zustände der Zellen und Chromatiden, Zeichnung und Vergleich |
+| `app/src/karyo.ts` | Karyogramm des Menschen: Chromosomensätze, Zeichnung, Schritte und Übungsabschnitt |
 | `app/src/replication.ts` | Fachzustände, Texte und Zeichnung der Replikation |
 | `app/topics.mjs` | Liste der Themen für Build und Paket: Titel, Abschnitte, Einstieg, SCORM-Kennung |
 
