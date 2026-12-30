@@ -38,7 +38,7 @@ const PER_TURN = 7.5;
  * um die Mitte des Ausschnitts auf. Jede Base zeigt vom Rückgrat zur Achse und wird mit der Drehung verkürzt.
  * Bei `twist` = 0 fällt die Zeichnung mit der Strickleiter der folgenden Schritte zusammen.
  */
-function helixScene(twist: number, labels: boolean) {
+export function helixScene(twist: number, labels: boolean, strandNames: readonly [string, string] = ['Nicht-codogener Strang', 'Codogener Strang']) {
   const radius = mix(BASE, HELIX_RADIUS, twist);
   const squeeze = mix(1, HELIX_SQUEEZE, twist);
   const x = (s: number) => MIDDLE + (txX(s) - MIDDLE) * squeeze;
@@ -82,8 +82,8 @@ function helixScene(twist: number, labels: boolean) {
     artwork += text('5′', x(0) - 40 * squeeze, y(0, 1) + 6, 'end-label') + text('3′', x(last) + 40 * squeeze, y(last, 1) + 6, 'end-label')
       + text('3′', x(0) - 40 * squeeze, y(0, -1) + 6, 'end-label') + text('5′', x(last) + 40 * squeeze, y(last, -1) + 6, 'end-label')
       // Die Strangnamen begleiten das rechte Strangende und blenden aus, während es sich durch die Achse dreht.
-      + group(text('Nicht-codogener Strang', MIDDLE + 435 * squeeze, y(last, 1) + (turn > 0 ? -26 : 40), 'label', 'end'), 0, 0, 1, names)
-      + group(text('Codogener Strang', MIDDLE + 435 * squeeze, y(last, -1) + (turn > 0 ? 66 : -26), 'label', 'end'), 0, 0, 1, names)
+      + group(text(strandNames[0], MIDDLE + 435 * squeeze, y(last, 1) + (turn > 0 ? -26 : 40), 'label', 'end'), 0, 0, 1, names)
+      + group(text(strandNames[1], MIDDLE + 435 * squeeze, y(last, -1) + (turn > 0 ? 66 : -26), 'label', 'end'), 0, 0, 1, names)
       + group(text('DNA-Doppelhelix', MIDDLE, AXIS - radius - 62, 'label'), 0, 0, 1, phase(twist, .4, 1));
   }
   return artwork;

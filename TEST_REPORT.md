@@ -22,6 +22,8 @@ Nachtrag zu v0.1.1 vom 11. Dezember 2026, geprüft unter Linux mit Node.js 22 un
 
 Rückmeldung vom 30. Dezember 2026: Die Lehrkraft hat das SCORM-1.2-Paket 0.1.1 in ByCS/Mebis hochgeladen und getestet. Es lief ohne Beanstandung, auch auf einem echten iPad.
 
+Nachtrag zu v0.2.0 vom 30. Dezember 2026, geprüft unter Linux mit Node.js 22 und Chromium (Playwright-Browser der Prüfumgebung): `npm run check`, `npm run package` und alle 18 Tests aus `npm test` bestanden. Neu sind zwei Modelltests zur Replikation: Reihenfolge von kontinuierlichem und diskontinuierlichem Strang, Basen nur an geöffneten Stellen, komplementäre Tochterstränge, Verknüpfung durch die Ligase und wiederholbare SVG-Zustände. In Chromium bestanden alle zehn Browsertests, darunter neu der Offline-Ablauf der Replikation und ihr SCORM-Abschluss in einer nachgebauten Lernplattform. Die SCORM-Anbindung liest die Abschnitte jetzt aus den Reitern der Seite. Die vier bestehenden SCORM-Tests der Proteinbiosynthese bestanden damit unverändert. **Nicht geprüft:** Playwright-WebKit, ein echtes iPad und ByCS/Mebis mit den Paketen 0.2.0.
+
 ## Lernplattform
 
 Am 9. Dezember 2026 hat die Lehrkraft das SCORM-1.2-Paket in ByCS/Mebis hochgeladen und ausgeführt. Das Paket war funktionsfähig.

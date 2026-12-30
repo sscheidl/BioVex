@@ -76,8 +76,8 @@ export const overviewSteps: readonly Caption[] = [
 
 export const modules = {
   // Ein Überblick-Schritt zeigt einen ganzen Teilprozess und braucht deshalb deutlich mehr Zeit als ein Detailschritt.
-  overview: { name: 'Überblick', steps: overviewSteps, duration: 4200, pace: [] as number[], note: 'Vereinfachtes Modell einer eukaryotischen Zelle.' },
+  overview: { name: 'Überblick', steps: overviewSteps, duration: 4200, pace: [] as number[], note: 'Vereinfachtes Modell einer eukaryotischen Zelle.', hiddenBases: 'all' as const },
   // Das Entwinden der Doppelhelix braucht Zeit, damit die Drehung im Unterricht sichtbar bleibt.
   transcription: { name: 'Transkription', steps: transcriptionSteps, duration: 570, pace: [6], note: 'Gezeigt wird ein kurzer Ausschnitt. Die RNA-Reifung ist ausgelassen.' },
-  translation: { name: 'Translation', steps: translationSteps, duration: 570, pace: translationPace, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.' },
+  translation: { name: 'Translation', steps: translationSteps, duration: 570, pace: translationPace, note: 'Gezeigt wird der codierende Ausschnitt der reifen mRNA.', hiddenBases: 'T' as const },
 };

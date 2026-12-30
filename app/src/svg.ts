@@ -73,6 +73,7 @@ const bands = {
   coding: ['#857f93', '#c9b7e0'],
   template: ['#857f93', '#c5daee'],
   rna: ['#3d2c78', '#7d64bb'],
+  fresh: ['#a8501c', '#f2a35e'],
 } as const;
 export type Band = keyof typeof bands;
 /** `cap` = 'butt' lässt Teilstücke nahtlos aneinander anschließen. */
@@ -151,6 +152,16 @@ const polymeraseOutline = blob(112, 88, a => 1 + .075 * Math.sin(5 * a + .6) + .
 export const polymerase = () => path(polymeraseOutline, 'fill="url(#enzyme)" fill-opacity=".82" stroke="#c39258" stroke-width="2"')
   + stroke('M-62 -70C-40 -40 -44 -8 -70 14M30 -78C18 -46 36 -20 70 -16M-20 72C-6 44 22 40 44 62', '#c39258', 1.6, 'stroke-opacity=".45"')
   + stroke('M-84 -26C-74 -52 -48 -68 -18 -70', '#fff7ea', 4, 'stroke-opacity=".6"');
+
+const helicaseOutline = blob(44, 60, a => 1 + .06 * Math.sin(6 * a + .3) + .04 * Math.sin(3 * a + 1.2) - .2 * Math.max(0, -Math.cos(a)) ** 6);
+/** Helicase als rosafarbenes Protein mit Kerbe zur geöffneten Seite. Ursprung: Mitte. */
+export const helicase = () => path(helicaseOutline, 'fill="#f7d3df" fill-opacity=".85" stroke="#b9607f" stroke-width="2"')
+  + stroke('M-6 -44C10 -24 10 24 -6 44M16 -40C28 -18 28 18 16 40', '#b9607f', 1.5, 'stroke-opacity=".4"')
+  + stroke('M4 -50C18 -46 28 -36 34 -22', '#fff5f8', 3.5, 'stroke-opacity=".7"');
+const ligaseOutline = blob(30, 25, a => 1 + .08 * Math.sin(5 * a + 1) + .05 * Math.sin(8 * a + .4));
+/** Ligase als kleines türkisfarbenes Protein. Ursprung: Mitte. */
+export const ligase = () => path(ligaseOutline, 'fill="#c4e8e1" fill-opacity=".88" stroke="#3f9488" stroke-width="2"')
+  + stroke('M-16 -6C-8 -16 6 -17 16 -8', '#f2fbf9', 3, 'stroke-opacity=".75"');
 
 const dome = 'M-230 -4C-246 -112 -194 -238 0 -238C194 -238 246 -112 230 -4C150 6 -150 6 -230 -4Z';
 /** Große Untereinheit als Glocke mit drei fächerförmig geneigten Kammern. Ursprung: Mitte der Unterkante. */
